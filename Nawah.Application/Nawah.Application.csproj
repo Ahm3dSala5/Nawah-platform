@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Nawah.Infrastructure\Nawah.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
