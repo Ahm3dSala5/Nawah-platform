@@ -48,20 +48,61 @@ public class NawahContext(DbContextOptions<NawahContext> options) : DbContext(op
             e.HasOne<User>().WithOne().HasForeignKey<StudentProfile>(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
-        b.Entity<Course>(e =>
+        b.Entity<Folder>(e =>
         {
             e.Property(x => x.Name).HasMaxLength(150);
-            e.Property(x => x.Code).HasMaxLength(30);
             e.HasIndex(x => x.OwnerId);
-            e.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
         });
-        b.Entity<StudyMaterial>(e =>
+        b.Entity<Lecture>(e =>
         {
             e.Property(x => x.Title).HasMaxLength(200);
             e.Property(x => x.FileName).HasMaxLength(200);
-            e.HasIndex(x => new { x.OwnerId, x.CourseId });
-            // Restrict: SQL Server rejects a second cascade path from User.
-            e.HasOne<Course>().WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
+            e.Property(x => x.Tags).HasMaxLength(500);
+            e.HasIndex(x => new { x.OwnerId, x.FolderId });
+        });
+        b.Entity<Slide>(e =>
+        {
+            e.HasIndex(x => new { x.LectureId, x.Number }).IsUnique();
+            e.HasOne<Lecture>().WithMany().HasForeignKey(x => x.LectureId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<Question>(e =>
+        {
+            e.HasIndex(x => new { x.OwnerId, x.LectureId });
+            e.HasIndex(x => x.SlideId);
+            e.HasOne<Lecture>().WithMany().HasForeignKey(x => x.LectureId).OnDelete(DeleteBehavior.Cascade);
+            // NoAction: SQL Server rejects a second cascade path from Lecture.
+            e.HasOne<Slide>().WithMany().HasForeignKey(x => x.SlideId).OnDelete(DeleteBehavior.NoAction);
+        });
+        b.Entity<QuestionAttempt>(e =>
+        {
+            e.HasIndex(x => x.OwnerId);
+            e.HasOne<Question>().WithMany().HasForeignKey(x => x.QuestionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<Exam>().HasIndex(x => x.OwnerId);
+        b.Entity<ExamQuestion>(e =>
+        {
+            e.HasIndex(x => new { x.ExamId, x.QuestionId }).IsUnique();
+            e.HasOne<Exam>().WithMany().HasForeignKey(x => x.ExamId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Question>().WithMany().HasForeignKey(x => x.QuestionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<StudyDocument>(e =>
+        {
+            e.HasIndex(x => x.LectureId);
+            e.HasOne<Lecture>().WithMany().HasForeignKey(x => x.LectureId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<AiJob>().HasIndex(x => new { x.OwnerId, x.Status });
+        b.Entity<Flashcard>().HasIndex(x => new { x.OwnerId, x.DueAt });
+        b.Entity<Note>().HasIndex(x => x.OwnerId);
+        b.Entity<ChatMessage>(e =>
+        {
+            e.Property(x => x.Role).HasMaxLength(20);
+            e.HasIndex(x => new { x.OwnerId, x.LectureId });
+        });
+        b.Entity<StudySession>().HasIndex(x => x.OwnerId);
+        b.Entity<PlanTask>(e =>
+        {
+            e.Property(x => x.Title).HasMaxLength(200);
+            e.HasIndex(x => new { x.OwnerId, x.DueDate });
         });
     }
 

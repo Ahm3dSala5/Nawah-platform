@@ -8,6 +8,18 @@ public enum ThemeMode { System, Light, Dark }
 
 public enum MaterialStatus { Uploaded, Processing, Ready, Failed }
 
+public enum JobType { Extract, Questions, Exam, Flashcards, Document }
+
+public enum JobStatus { Pending, Running, Completed, Failed }
+
+public enum QuestionType { MultipleChoice, TrueFalse, FillBlank, ShortAnswer, Essay }
+
+public enum ExamStatus { Preparing, Ready, InProgress, Submitted, Failed }
+
+public enum DocumentKind { Summary, DetailedSummary, MindMap, Tables, StudyGuide }
+
+public enum PlanTaskKind { Study, Review, Exam, Assignment }
+
 public enum UserTokenPurpose { EmailVerification, PasswordReset }
 
 [Flags]
