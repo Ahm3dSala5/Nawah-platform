@@ -1,0 +1,6 @@
+@Nawah.API_HostAddress = http://localhost:5104
+
+GET {{Nawah.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
