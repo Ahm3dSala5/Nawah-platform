@@ -3,9 +3,27 @@ on: [push, pull_request]
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: Ci-only-Passw0rd # throwaway database inside the CI runner
+        ports: ['1433:1433']
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-only-Passw0rd -Q 'SELECT 1'"
+          --health-interval 10s --health-retries 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
       - run: dotnet build Nawah.sln
+      - name: Smoke test
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__Default: Server=localhost;Database=Nawah;User Id=sa;Password=Ci-only-Passw0rd;TrustServerCertificate=True
+          Jwt__Key: ci-only-signing-key-not-a-secret-0123456789
+        run: |
+          dotnet run --project Nawah.API --no-build --no-launch-profile --urls http://localhost:5080 > api.log 2>&1 &
+          bash .github/smoke.sh api.log || { tail -100 api.log; exit 1; }
