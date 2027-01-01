@@ -31,11 +31,8 @@ public class AuthController(AuthService auth) : ControllerBase
     }
 
     [HttpPost("auth/verify-email")]
-    public async Task<IActionResult> Verify(VerifyEmailRequest r, CancellationToken ct)
-    {
-        await auth.VerifyEmailAsync(r, ct);
-        return NoContent();
-    }
+    public Task<AuthResponse> Verify(VerifyEmailRequest r, CancellationToken ct) =>
+        auth.VerifyEmailAsync(r, ct);
 
     [HttpPost("auth/resend-verification")]
     public async Task<IActionResult> Resend(EmailRequest r, CancellationToken ct)

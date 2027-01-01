@@ -19,7 +19,9 @@ async function enterApp() {
   $('user-name').textContent = state.me.fullName;
   $('user-initials').textContent = state.me.fullName.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   $('sidebar-uni').textContent = state.profile.program || state.me.email;
-  navigate('dashboard');
+  // Where a landing button wanted to go; kept in storage so it survives the trip to the inbox.
+  navigate(sessionStorage.getItem('finalq.next') || 'dashboard');
+  sessionStorage.removeItem('finalq.next');
   if (!state.profile.onboardingCompletedAt) await openOnboarding();
 }
 
@@ -60,14 +62,23 @@ async function signOut() {
 function sessionExpired() {
   $('app-shell').classList.add('hidden');
   $('landing-page').classList.remove('hidden');
+  document.documentElement.classList.remove('restoring');
   showAuth('login');
   authMessage(L('Your session ended. Sign in again.', 'الجلسة انتهت. سجّل دخولك تاني.'), 'info');
 }
 
 async function boot() {
-  const dark = localStorage.getItem('finalq.theme');
-  applyTheme(dark ? dark === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  const theme = localStorage.getItem('finalq.theme');
+  applyTheme(theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
   applyLanguage();
+  landing.init();
   try { state.config = await api('config'); applyPricing(); setupGoogle(); } catch { /* static numbers stay */ }
-  if (!await handleEmailLink() && session.read()) await enterApp();
+  try {
+    if (!handleEmailLink()) {
+      if (session.read()) await enterApp();
+      else resumeOtp();
+    }
+  } finally {
+    document.documentElement.classList.remove('restoring');
+  }
 }

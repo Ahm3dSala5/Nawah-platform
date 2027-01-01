@@ -1,6 +1,6 @@
-using FinalQ.Domain.Entities;
-using FinalQ.Domain.Enums;
-
 namespace FinalQ.Application.Auth;
 
-public record VerifyEmailRequest(string Token);
+public record VerifyEmailRequest(
+    string Email,
+    string Code,
+    string? DeviceName);

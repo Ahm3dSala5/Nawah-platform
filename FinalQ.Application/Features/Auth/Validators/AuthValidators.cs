@@ -53,7 +53,9 @@ public class VerifyEmailRequestValidator : AbstractValidator<VerifyEmailRequest>
 {
     public VerifyEmailRequestValidator()
     {
-        RuleFor(x => x.Token).NotEmpty().MaximumLength(128);
+        RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256);
+        RuleFor(x => x.Code).NotEmpty().Matches("^[0-9]{6}$").WithMessage("Enter the 6-digit code.");
+        RuleFor(x => x.DeviceName).MaximumLength(100);
     }
 }
 

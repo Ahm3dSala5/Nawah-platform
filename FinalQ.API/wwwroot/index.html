@@ -3,435 +3,203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FinalQ — Academic Learning & Study Platform</title>
-  <!-- Tailwind CSS -->
+  <title>FinalQ — Understand your lectures and practise for exams</title>
+  <meta name="description" content="Upload a lecture and get slide-by-slide explanations in Arabic or English, linked questions and exam practice.">
+  <meta name="theme-color" content="#4F3BD6">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FinalQ">
+  <meta property="og:title" content="FinalQ — Understand your lectures and practise for exams">
+  <meta property="og:description" content="Slide-by-slide explanations, linked questions and exam practice from your own lectures.">
+  <meta property="og:image" content="og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    // Theme, language and the loading screen are settled before the first paint.
+    (() => {
+      let theme, lang, signedIn;
+      try {
+        theme = localStorage.getItem('finalq.theme'); lang = localStorage.getItem('finalq.lang');
+        signedIn = localStorage.getItem('finalq.auth') || sessionStorage.getItem('finalq.auth');
+      } catch { /* storage blocked */ }
+      const root = document.documentElement;
+      if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) root.className = 'dark';
+      if (lang === 'ar') { root.lang = 'ar'; root.dir = 'rtl'; }
+      if (signedIn) root.classList.add('restoring');
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter (LTR) + Cairo (RTL Arabic) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/landing.css">
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen flex flex-col">
 
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="i-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#4F3BD6"/><circle cx="22" cy="22" r="11" fill="none" stroke="#fff" stroke-width="4.5"/><path d="M30 30l8 8" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M17 22.5l3.5 3.5 6.5-7.5" fill="none" stroke="#FFD84D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-book-open-text" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3zM6 8h2M6 12h2M16 8h2M16 12h2"/></symbol><symbol id="i-brain-circuit" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8 4 4 0 0 0 .5 6.6A4 4 0 1 0 12 18zM9 13a4.5 4.5 0 0 0 3-4M12 13h4M12 18h6a2 2 0 0 1 2 2v1M12 8h8M16 8V5a2 2 0 0 1 2-2"/><circle cx="16" cy="13" r=".7"/><circle cx="18" cy="3" r=".7"/><circle cx="20" cy="21" r=".7"/><circle cx="20" cy="8" r=".7"/></symbol><symbol id="i-file-question" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9.5 12.5a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.1-2.5 3.1M12 19h.01"/></symbol><symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16M12 16v-4M17 16v-7M7 16v-2M7 9l5-4 3 2 6-5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-file-chart" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 18v-2M12 18v-4M16 18v-6"/></symbol><symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 0 0 20 15 15 0 0 0 0-20M2 12h20"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3zM9 12l2 2 4-4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3zM5 3v4M3 5h4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5"/></symbol><symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol></svg>
+  <div id="boot-loader" role="status"><svg aria-hidden="true"><use href="#i-logo"/></svg><span class="sr-only">Loading</span></div>
   <!-- Toast / Message Container (Never use alert()) -->
   <div id="toast-container" class="fixed bottom-5 end-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
-  <!-- =========================================================
-       PUBLIC LANDING PAGE (STRICT AUTH GATE)
-       ========================================================= -->
-  <div id="landing-page" class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
-    <!-- Sticky Top Navbar -->
-    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <a href="#lp-hero" class="flex items-center gap-2.5 shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-ai flex items-center justify-center text-white shadow-md">
-            <i class="fa-solid fa-graduation-cap"></i>
-          </div>
-          <span class="font-extrabold text-lg tracking-tight">Final<span class="text-brand dark:text-ai">Q</span></span>
-        </a>
-
-        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
-          <a href="#lp-features" class="hover:text-brand dark:hover:text-ai transition" data-i18n="lpNavFeatures">Features</a>
-          <a href="#lp-how" class="hover:text-brand dark:hover:text-ai transition" data-i18n="lpNavHow">How It Works</a>
-          <a href="#lp-pricing" class="hover:text-brand dark:hover:text-ai transition" data-i18n="lpNavPricing">Pricing</a>
-          <a href="#lp-faq" class="hover:text-brand dark:hover:text-ai transition" data-i18n="lpNavFaq">FAQ</a>
-        </nav>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-brand text-xs font-bold flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-globe text-brand dark:text-ai"></i>
-            <span class="lang-label-sync">العربية</span>
-          </button>
-          <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-brand flex items-center justify-center text-slate-600 dark:text-slate-300 transition" title="Toggle theme">
-            <i class="theme-icon-sync fa-solid fa-moon text-sm"></i>
-          </button>
-          <button type="button" onclick="openAuthOverlay('login')" class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-brand text-xs sm:text-sm font-bold transition" data-i18n="login">Login</button>
-          <button type="button" onclick="openAuthOverlay('register')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold shadow-md shadow-brand/20 transition" data-i18n="lpGetStarted">Get Started</button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Hero Section -->
-    <section id="lp-hero" class="relative overflow-hidden py-16 sm:py-24 px-4 sm:px-6">
-      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-6 space-y-6 animate-fade">
-          <span class="inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-brand/10 text-brand dark:text-ai border border-brand/20">
-            <i class="fa-solid fa-sparkles"></i>
-            <span data-i18n="lpHeroBadge">Built for Egyptian & University Students</span>
-          </span>
-          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight" data-i18n="lpHeroTitle">
-            Turn Any University Lecture Into an Interactive AI Study Experience
-          </h1>
-          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="lpHeroSub">
-            Upload your PPTX, PDF, or DOCX lecture slides. FinalQ explains every slide in Arabic or English, highlights key exam concepts, generates grounded questions, and tracks your weak areas.
-          </p>
-          <div class="flex flex-wrap gap-3 pt-2">
-            <button type="button" onclick="openAuthOverlay('register')" class="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand/25 flex items-center gap-2 transition">
-              <i class="fa-solid fa-rocket"></i>
-              <span data-i18n="lpCtaStart">Start Now — Register Free</span>
-            </button>
-            <button type="button" onclick="openAuthOverlay('login')" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-brand font-bold text-sm flex items-center gap-2 transition">
-              <i class="fa-solid fa-right-to-bracket text-brand dark:text-ai"></i>
-              <span data-i18n="login">Login</span>
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center gap-5 pt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> <span data-i18n="lpTrust1">PPTX, PDF & DOCX</span></span>
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> <span data-i18n="lpTrust2">Arabic & English Explanations</span></span>
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> <span data-i18n="lpTrust3">400 EGP / month plan</span></span>
-          </div>
-        </div>
-
-        <!-- Visual Workflow Mockup Preview Card -->
-        <div class="lg:col-span-6 animate-fade">
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
-                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
-                <span class="ms-2 text-xs font-bold text-slate-500">FinalQ · Lecture Studio</span>
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Slide 4 / 6</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
-                <div class="font-bold text-brand dark:text-ai"><i class="fa-solid fa-file-powerpoint"></i> 1. Original Slide</div>
-                <p class="text-slate-600 dark:text-slate-300"><strong>BST Deletion (2 Children):</strong> Replace node with its <span class="hl-ai-exam">Inorder Successor</span>.</p>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-ai-soft dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900 space-y-2">
-                <div class="font-bold text-brand dark:text-ai"><i class="fa-solid fa-sparkles"></i> 2. AI Explanation</div>
-                <p class="text-slate-600 dark:text-slate-300">To keep the tree sorted, promote the smallest value from the right subtree.</p>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900 space-y-2">
-                <div class="font-bold text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-circle-question"></i> 3. Grounded Question</div>
-                <p class="text-slate-600 dark:text-slate-300">MCQ · Hard · Source: Slide 4 — Which node replaces a 2-child node?</p>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900 space-y-2">
-                <div class="font-bold text-amber-700 dark:text-amber-400"><i class="fa-solid fa-chart-pie"></i> 4. Exam Report</div>
-                <p class="text-slate-600 dark:text-slate-300">Detailed feedback for every option + automatic weak concepts list.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features Overview Section -->
-    <section id="lp-features" class="py-16 sm:py-20 px-4 sm:px-6 bg-white dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800">
-      <div class="max-w-7xl mx-auto space-y-10">
-        <div class="text-center max-w-2xl mx-auto space-y-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-brand dark:text-ai" data-i18n="lpFeatTag">Platform Capabilities</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight" data-i18n="lpFeatTitle">Everything You Need to Master Your Lectures</h2>
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400" data-i18n="lpFeatSub">Built around your actual uploaded university slides — not generic courses.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-brand/10 text-brand dark:text-ai flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-            <h3 class="font-bold text-sm" data-i18n="lpF1T">Slide-by-Slide AI Explanations</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF1D">Simplified and detailed explanations with examples for every single slide in Arabic or English.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-highlighter"></i></div>
-            <h3 class="font-bold text-sm" data-i18n="lpF2T">Smart AI vs. Student Highlights</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF2D">Automatically distinguishes definitions, formulas, and exam points from your own highlights.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-circle-question"></i></div>
-            <h3 class="font-bold text-sm" data-i18n="lpF3T">Grounded Question Generation</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF3D">MCQ, True/False, Short Answer, and Essay questions linked directly to their source slide.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i class="fa-solid fa-check-double"></i></div>
-            <h3 class="font-bold text-sm" data-i18n="lpF4T">Per-Option Answer Evaluation</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF4D">Understand why the correct answer is right, why each wrong option is wrong, and semantic short-answer grading.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center"><i class="fa-solid fa-clipboard-check"></i></div>
-            <h3 class="font-bold text-sm" data-i18n="lpF5T">Practice & Exam Modes</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF5D">Practice with instant feedback or simulate timed exams with a detailed final performance report.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></div>
-            <h3 class="font-bold text-sm" data-i18n="lpF6T">Weak Concepts & Revision</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF6D">AI automatically identifies concepts you miss and sends you straight back to the relevant slide.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center"><i class="fa-solid fa-building-columns"></i></div>
-            <h3 class="font-bold text-sm" data-i18n="lpF7T">Egyptian University Ready</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF7D">Tailored onboarding for Cairo, Ain Shams, Alexandria, Mansoura, AUC, GUC, and more.</p>
-          </div>
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
-            <div class="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center"><i class="fa-solid fa-language"></i></div>
-            <h3 class="font-bold text-sm" data-i18n="lpF8T">Full Bilingual AR / EN</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF8D">Seamless Arabic RTL and English LTR interface and AI explanations with one click.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- How It Works Section -->
-    <section id="lp-how" class="py-16 sm:py-20 px-4 sm:px-6">
-      <div class="max-w-7xl mx-auto space-y-10">
-        <div class="text-center max-w-2xl mx-auto space-y-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-brand dark:text-ai" data-i18n="lpHowTag">Simple Workflow</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight" data-i18n="lpHowTitle">From Lecture File to Exam Mastery in 4 Steps</h2>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="w-9 h-9 rounded-full bg-brand text-white font-extrabold flex items-center justify-center text-sm">1</div>
-            <h3 class="font-bold text-base" data-i18n="lpS1T">Upload Lecture</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="lpS1D">Upload PPTX, PDF, or DOCX files organized in folders.</p>
-          </div>
-          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="w-9 h-9 rounded-full bg-brand text-white font-extrabold flex items-center justify-center text-sm">2</div>
-            <h3 class="font-bold text-base" data-i18n="lpS2T">AI Slide Analysis</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="lpS2D">AI extracts every slide, definition, formula, and preserves exact page references.</p>
-          </div>
-          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="w-9 h-9 rounded-full bg-brand text-white font-extrabold flex items-center justify-center text-sm">3</div>
-            <h3 class="font-bold text-base" data-i18n="lpS3T">Understand & Practice</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="lpS3D">Read bilingual explanations, review highlights, and answer grounded questions.</p>
-          </div>
-          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="w-9 h-9 rounded-full bg-brand text-white font-extrabold flex items-center justify-center text-sm">4</div>
-            <h3 class="font-bold text-base" data-i18n="lpS4T">Master Weak Concepts</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="lpS4D">Get detailed exam reports and focus your revision on what you actually missed.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Pricing & Monthly Subscription Section (400 EGP/month) -->
-    <section id="lp-pricing" class="py-16 sm:py-20 px-4 sm:px-6 bg-white dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800">
-      <div class="max-w-5xl mx-auto space-y-10">
-        <div class="text-center max-w-2xl mx-auto space-y-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-brand dark:text-ai" data-i18n="lpPriceTag">Transparent Student Pricing</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight" data-i18n="lpPriceTitle">One Simple Monthly Subscription</h2>
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400" data-i18n="lpPriceSub">Full access to every AI study tool with clear, fair monthly usage limits.</p>
-        </div>
-
-        <div class="rounded-3xl border-2 border-brand bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
-          <div class="bg-gradient-to-r from-brand to-ai text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20" data-i18n="lpPlanBadge">Monthly Student Plan</span>
-              <h3 class="text-2xl font-extrabold" data-i18n="lpPlanName">FinalQ Pro</h3>
-            </div>
-            <div class="text-start sm:text-end">
-              <div class="text-4xl sm:text-5xl font-extrabold"><span data-price>400</span> <span class="text-lg font-bold opacity-90" data-i18n="lpCurrency">EGP</span></div>
-              <div class="text-xs text-indigo-100" data-i18n="lpPerMonth">per month · no auto-renewal</div>
-            </div>
-          </div>
-
-          <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-            <!-- Included Features -->
-            <div class="space-y-3">
-              <h4 class="font-bold text-sm uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                <i class="fa-solid fa-circle-check"></i> <span data-i18n="lpIncludedTitle">Included Features</span>
-              </h4>
-              <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
-                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc1">Slide-by-Slide AI Explanations (Arabic & English)</span></li>
-                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc2">Smart AI vs. Student Highlighting</span></li>
-                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc3">Question Generation & Semantic Answer Evaluation</span></li>
-                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc4">Practice & Timed Exam Modes with Detailed Reports</span></li>
-                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc5">Weak Concepts Tracking & Personalized Revision</span></li>
-                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc6">AI Assistant Chat, Flashcards, Notes, Planner, Analytics & Groups</span></li>
-              </ul>
-            </div>
-
-            <!-- Plan Limits -->
-            <div class="space-y-3">
-              <h4 class="font-bold text-sm uppercase tracking-wider text-brand dark:text-ai flex items-center gap-2">
-                <i class="fa-solid fa-gauge-high"></i> <span data-i18n="lpLimitsTitle">Monthly Plan Limits</span>
-              </h4>
-              <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
-                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                  <span data-i18n="lpLim1">Uploaded lectures / month</span>
-                  <span id="lim-lectures" class="font-bold text-brand dark:text-ai">30</span>
-                </li>
-                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                  <span data-i18n="lpLim2">Max slides / pages per file</span>
-                  <span id="lim-slides" class="font-bold text-brand dark:text-ai">60</span>
-                </li>
-                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                  <span data-i18n="lpLim3">AI-generated questions / month</span>
-                  <span id="lim-questions" class="font-bold text-brand dark:text-ai">500</span>
-                </li>
-                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                  <span data-i18n="lpLim4">AI Assistant messages / day</span>
-                  <span id="lim-messages" class="font-bold text-brand dark:text-ai">200</span>
-                </li>
-                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                  <span data-i18n="lpLim5">Personal library storage</span>
-                  <span id="lim-storage" class="font-bold text-brand dark:text-ai">2 GB</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="px-6 sm:px-8 pb-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100 dark:border-slate-800 pt-6">
-            <p class="text-xs text-slate-500 dark:text-slate-400" id="free-note">You can create a free account first and upgrade anytime.</p>
-            <button type="button" onclick="openAuthOverlay('register')" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand/25 transition" data-i18n="lpSubscribeBtn">Subscribe & Register</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ Accordion Section -->
-    <section id="lp-faq" class="py-16 sm:py-20 px-4 sm:px-6">
-      <div class="max-w-3xl mx-auto space-y-8">
-        <div class="text-center space-y-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-brand dark:text-ai" data-i18n="lpFaqTag">FAQ</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-i18n="lpFaqTitle">Frequently Asked Questions</h2>
-        </div>
-        <div class="space-y-3">
-          <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
-            <summary class="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-3">
-              <span data-i18n="lpQ1">What file formats can I upload?</span>
-              <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
-            </summary>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed" data-i18n="lpA1">You can upload PowerPoint presentations (PPTX), PDF lecture slides, Word documents (DOCX), and plain text academic notes.</p>
-          </details>
-          <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
-            <summary class="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-3">
-              <span data-i18n="lpQ2">Does it support Arabic and English explanations?</span>
-              <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
-            </summary>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed" data-i18n="lpA2">Yes! You can switch the entire interface between English (LTR) and Arabic (RTL) and choose your preferred AI explanation language.</p>
-          </details>
-          <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
-            <summary class="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-3">
-              <span data-i18n="lpQ3">How does the 400 EGP monthly subscription work?</span>
-              <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
-            </summary>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed" data-i18n="lpA3">For 400 EGP/month you get full access to every AI feature, up to 30 lectures/month (60 slides each), 500 AI questions/month, 200 AI chat messages/day, and 2 GB storage. Nothing renews automatically.</p>
-          </details>
-          <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
-            <summary class="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-3">
-              <span data-i18n="lpQ4">Is it tailored for Egyptian universities?</span>
-              <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
-            </summary>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed" data-i18n="lpA4">Yes, during onboarding you can select Cairo University, Ain Shams, Alexandria, Mansoura, AUC, GUC, and organize materials by faculty and department.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- Final CTA Banner -->
-    <section class="px-4 sm:px-6 pb-16">
-      <div class="max-w-5xl mx-auto rounded-3xl bg-gradient-to-br from-brand to-ai text-white p-8 sm:p-12 text-center space-y-5 shadow-xl">
-        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight" data-i18n="lpFinalTitle">Ready to Study Smarter This Semester?</h2>
-        <p class="text-sm sm:text-base text-indigo-100 max-w-xl mx-auto" data-i18n="lpFinalSub">Create your account now and turn your next university lecture into an interactive AI study studio.</p>
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <button type="button" onclick="openAuthOverlay('register')" class="px-7 py-3 rounded-xl bg-white text-brand font-bold text-sm hover:bg-indigo-50 shadow-md transition" data-i18n="lpCtaStart">Start Now — Register Free</button>
-          <button type="button" onclick="openAuthOverlay('login')" class="px-7 py-3 rounded-xl bg-white/15 border border-white/30 text-white font-bold text-sm hover:bg-white/25 transition" data-i18n="login">Login</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 px-4 sm:px-6 mt-auto">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-        <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200">
-          <i class="fa-solid fa-graduation-cap text-brand dark:text-ai"></i> FinalQ
-        </div>
-        <div class="flex items-center gap-5">
-          <a href="#lp-features" class="hover:text-brand" data-i18n="lpNavFeatures">Features</a>
-          <a href="#lp-pricing" class="hover:text-brand" data-i18n="lpNavPricing">Pricing</a>
-          <a href="#lp-faq" class="hover:text-brand" data-i18n="lpNavFaq">FAQ</a>
-        </div>
-        <div>© 2027 FinalQ. All rights reserved.</div>
-      </div>
-    </footer>
-  </div>
-
-  <!-- =========================================================
-       AUTHENTICATION & ACADEMIC ONBOARDING OVERLAY
-       ========================================================= -->
-  <div id="auth-overlay" class="fixed inset-0 z-40 hidden bg-gradient-to-br from-slate-100 via-indigo-50/60 to-slate-100 dark:from-slate-950 dark:via-indigo-950/30 dark:to-slate-950 flex flex-col items-center justify-center p-4 overflow-y-auto">
-    <!-- Auth Screen Top Header (Back to Home + Language & Theme Toggles) -->
-    <div class="w-full max-w-xl flex items-center justify-between mb-4">
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="backToLanding()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-          <i class="fa-solid fa-arrow-left text-brand dark:text-ai"></i>
-          <span data-i18n="backHome">Back to Home</span>
-        </button>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-          <i class="fa-solid fa-globe text-brand dark:text-ai"></i>
-          <span class="lang-label-sync">العربية</span>
-        </button>
-        <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand flex items-center justify-center text-slate-600 dark:text-slate-300 shadow-sm transition" title="Toggle theme">
-          <i class="theme-icon-sync fa-solid fa-moon text-sm"></i>
-        </button>
-      </div>
-    </div>
-
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-xl p-6 sm:p-8 animate-fade relative">
-      <!-- Logo -->
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-ai flex items-center justify-center text-white shadow-md">
-          <i class="fa-solid fa-graduation-cap text-lg"></i>
-        </div>
-        <div>
-          <h2 class="text-xl font-bold tracking-tight">Final<span class="text-brand dark:text-ai">Q</span></h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="authSubtitle">University AI-Powered Learning Studio</p>
-        </div>
-      </div>
-
-<div id="auth-tabs" class="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-6 text-sm font-medium">
-<button type="button" onclick="switchAuthMode('login')" id="tab-login" class="flex-1 py-2 rounded-lg" data-i18n="login">Login</button>
-<button type="button" onclick="switchAuthMode('register')" id="tab-register" class="flex-1 py-2 rounded-lg" data-i18n="register">Register</button></div>
-<div id="auth-message" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold" role="alert"></div>
-<form id="form-login" onsubmit="submitLogin(event)" class="space-y-4">
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="email">University Email</label><input type="email" id="login-email" autocomplete="username" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"></div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="password">Password</label><div class="relative"><input type="password" id="login-pass" autocomplete="current-password" required  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><button type="button" onclick="togglePass('login-pass')" class="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button></div></div>
-<div class="flex items-center justify-between text-xs">
-<label class="flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-400"><input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-brand"><span data-i18n="rememberMe">Remember me</span></label>
-<button type="button" onclick="switchAuthMode('forgot')" class="text-brand dark:text-ai font-semibold hover:underline" data-i18n="forgotPass">Forgot password?</button></div>
-<button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 transition disabled:opacity-50" data-i18n="loginBtn">Sign In to Workspace</button>
-<button type="button" id="resend-btn" onclick="resendVerification()" class="hidden w-full text-xs font-bold text-brand dark:text-ai hover:underline"></button>
-</form>
-<form id="form-register" onsubmit="submitRegister(event)" class="space-y-3.5 hidden">
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="fullName">Full Name</label><input type="text" id="reg-name" autocomplete="name" required minlength="2" maxlength="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"></div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="email">University Email</label><input type="email" id="reg-email" autocomplete="username" required placeholder="name@university.edu.eg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"></div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="password">Password</label><div class="relative"><input type="password" id="reg-pass" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><button type="button" onclick="togglePass('reg-pass')" class="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button></div></div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="confirmPassword">Confirm Password</label><div class="relative"><input type="password" id="reg-pass2" autocomplete="new-password" required  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><button type="button" onclick="togglePass('reg-pass2')" class="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button></div></div>
+<div id="landing-page" class="min-h-screen">
+<a class="skip" href="#lp-main" data-i18n="pSkip">Skip to content</a>
+<header class="nav">
+<div class="wrap nav-row">
+<a href="#hero" aria-label="FinalQ home" data-i18n-aria="pHome"><span class="brand" ><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Final<b>Q</b></span></span></a>
+<nav class="nav-links" aria-label="Main navigation" data-i18n-aria="pNavMain"><a href="#features" data-nav-link data-i18n="pNavFeatures">Features</a><a href="#how" data-nav-link data-i18n="pNavHow">How it works</a><a href="#pricing" data-nav-link data-i18n="pNavPricing">Pricing</a><a href="#faq" data-nav-link data-i18n="pNavFaq">FAQ</a></nav>
+<div class="nav-actions"><button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Switch light or dark mode" data-i18n-aria="pTheme"><svg class="ic theme-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ic theme-sun" aria-hidden="true"><use href="#i-sun"/></svg></button><button type="button" class="icon-btn lang" onclick="toggleLanguage()" aria-label="التبديل إلى العربية" data-i18n-aria="pLang"><svg class="ic " aria-hidden="true"><use href="#i-globe"/></svg><span class="lang-label-sync">العربية</span></button><button type="button" class="btn btn-ghost nav-auth" onclick="openAuthOverlay('login')" ><span data-i18n="pLogin">Log in</span></button><button type="button" class="btn btn-primary nav-auth" onclick="openAuthOverlay('register')" ><span data-i18n="pTry">Try for free</span></button>
+<button type="button" id="menu-button" class="icon-btn burger" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu" data-i18n-aria="pMenu"><svg class="ic " aria-hidden="true"><use href="#i-menu"/></svg></button></div>
 </div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="university">University</label><div id="reg-uni"></div></div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="faculty">Faculty</label><div id="reg-faculty"></div></div>
-<button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 transition disabled:opacity-50" data-i18n="createAccount">Create Account &amp; Personalize</button>
-</form>
-<div id="google-button" class="hidden mt-4 flex justify-center"></div>
-<form id="form-forgot" onsubmit="submitForgot(event)" class="space-y-4 hidden">
-<p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="forgotDesc">Enter your registered email address and we will send you a secure password-reset link.</p>
-<input type="email" id="forgot-email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm">
-<button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 transition disabled:opacity-50" data-i18n="sendReset">Send Reset Link</button>
-<button type="button" onclick="switchAuthMode('login')" class="w-full text-xs font-semibold text-slate-500 hover:text-brand" data-i18n="backToLogin">Back to Login</button>
-</form>
-<form id="form-reset" onsubmit="submitReset(event)" class="space-y-4 hidden">
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="password">New password</label><div class="relative"><input type="password" id="reset-pass" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><button type="button" onclick="togglePass('reset-pass')" class="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button></div></div>
-<button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 transition disabled:opacity-50">Reset password / تغيير كلمة المرور</button>
-</form>
-<form id="form-onboarding" onsubmit="submitOnboarding(event)" class="space-y-3.5 hidden">
-<p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="onboardDesc">Personalize your academic environment. You can skip and update this later.</p>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="university">University</label><div id="onb-uni"></div></div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="faculty">Faculty</label><div id="onb-faculty"></div></div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="year">Academic Year</label><select id="onb-year" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><option value="">—</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="dept">Department / Major</label><input type="text" id="onb-program" maxlength="200" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"></div>
-<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="explainLang">Preferred AI Explanation Language</label><select id="onb-lang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><option value="mixed">English + العربية</option><option value="en">English</option><option value="ar">العربية</option></select></div>
+<nav id="mobile-menu" class="mobile-menu hidden" aria-label="Mobile navigation" data-i18n-aria="pNavMobile"><span class="brand" ><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Final<b>Q</b></span></span><a href="#features" data-nav-link data-i18n="pNavFeatures">Features</a><a href="#how" data-nav-link data-i18n="pNavHow">How it works</a><a href="#pricing" data-nav-link data-i18n="pNavPricing">Pricing</a><a href="#faq" data-nav-link data-i18n="pNavFaq">FAQ</a><button type="button" class="btn btn-primary btn-block" onclick="openAuthOverlay('register')" ><span data-i18n="pTry">Try for free</span></button><button type="button" class="btn btn-outline btn-block" onclick="openAuthOverlay('login')" ><span data-i18n="pLogin">Log in</span></button></nav>
+</header>
+<main id="lp-main">
+<section id="hero" class="hero" data-spy><div class="wrap hero-grid">
+<div>
+<span class="eyebrow" data-i18n="pHeroEyebrow">A study companion for university students</span>
+<h1 class="h1" data-i18n="pHeroTitle">Understand your lecture slides, then test yourself on them</h1>
+<p class="lead" data-i18n="pHeroSub">Upload a lecture and FinalQ explains each slide in Arabic or English, highlights what matters for the exam and writes questions linked to the slide they came from.</p>
+<div class="cta-row"><button type="button" class="btn btn-primary btn-lg" onclick="openAuthOverlay('register')" ><span data-i18n="pTry">Try for free</span></button><a class="btn btn-outline btn-lg" href="#how"><span data-i18n="pSeeHow">See how it works</span><svg class="ic flip" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+<ul class="trust">
+<li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pTrust1">Free plan to start</span></li>
+<li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pTrust2">Arabic and English</span></li>
+<li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pTrust3">PDF, PowerPoint, Word, text and images</span></li>
+</ul>
+<button type="button" class="drop" onclick="startUpload()"><svg class="ic " aria-hidden="true"><use href="#i-upload"/></svg><span><b data-i18n="pDrop">Upload your first lecture</b><span class="small" data-i18n="pDropSub">Create an account or log in first. Files up to 50 MB.</span></span></button>
 </div>
-<div class="flex items-center gap-3 pt-2">
-<button type="button" onclick="skipOnboarding()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium" data-i18n="skip">Skip for now</button>
-<button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm" data-i18n="saveStart">Save &amp; Start Studying</button>
-</div></form>
+<div>
+<div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="exWin">Lecture studio</span></div><div class="win-body "><div class="split" style="display:grid;gap:12px"><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg><span data-i18n="exSlide">Slide 12</span></h4><div dir="ltr" lang="en" style="text-align:left"><p class="title">Binary Search Tree</p><ul><li>Left subtree keys &lt; node key</li><li>Right subtree keys &gt; node key</li><li>Search cost: O(h), h = height</li></ul></div></div><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-sparkles"/></svg><span data-i18n="exExplain">AI explanation</span></h4><p dir="rtl" lang="ar">شجرة البحث الثنائية بترتّب القيم: الأصغر على الشمال والأكبر على اليمين. <mark class="exam">وقت البحث O(h) وبيعتمد على ارتفاع الشجرة</mark>، فالشجرة المتوازنة أسرع بكتير.</p></div></div><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-file-question"/></svg><span data-i18n="exQuestion">Practice question</span></h4><p class="title" data-i18n="exQ">What does the search time in a BST depend on?</p><div class="opt" data-i18n="exO1">The number of leaf nodes</div><div class="opt right" data-i18n="exO2">The height of the tree</div><p style="margin-top:10px"><span class="chip"><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg><span data-i18n="exLinked">From slide 12</span></span></p></div></div></div>
+<p class="example-note" data-i18n="exNote">Illustrative example</p>
+</div></div></section>
+<section id="features" class="section alt" data-spy><div class="wrap">
+<div class="head"><span class="eyebrow" data-i18n="pFeatEyebrow">Features</span><h2 class="h2" data-i18n="pFeatTitle">Built around your own lectures</h2><p class="lead" data-i18n="pFeatSub">Everything starts from the file you upload, not from a ready-made course.</p></div>
+<article class="feature"><div class="feature-text"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg></span>
+<h3 class="h2" data-i18n="pF1">Smart explanation</h3><p class="lead" style="margin-top:12px" data-i18n="pF1D">Every slide gets its own explanation, shown next to the original.</p><ul class="ticks"><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF1T0">Simple or detailed, with examples</span></li><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF1T1">Arabic, English or both</span></li><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF1T2">AI highlights are kept apart from your own</span></li></ul></div><div><div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="pF1Win">Explanation next to the slide</span></div><div class="win-body split"><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg><span data-i18n="exSlide">Slide 12</span></h4><div dir="ltr" lang="en" style="text-align:left"><p class="title">Binary Search Tree</p><ul><li>Left subtree keys &lt; node key</li><li>Right subtree keys &gt; node key</li><li>Search cost: O(h), h = height</li></ul></div></div><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-sparkles"/></svg><span data-i18n="exExplain">AI explanation</span></h4><p dir="rtl" lang="ar">شجرة البحث الثنائية بترتّب القيم: الأصغر على الشمال والأكبر على اليمين. <mark class="exam">وقت البحث O(h) وبيعتمد على ارتفاع الشجرة</mark>، فالشجرة المتوازنة أسرع بكتير.</p></div></div></div></div></article>
+<article class="feature reverse"><div class="feature-text"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-file-question"/></svg></span>
+<h3 class="h2" data-i18n="pF2">Question generation</h3><p class="lead" style="margin-top:12px" data-i18n="pF2D">Questions appear under the slide they were written from.</p><ul class="ticks"><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF2T0">Four question types</span></li><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF2T1">See why each option is right or wrong</span></li><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF2T2">Build one exam from several lectures or the whole year</span></li></ul></div><div><div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="pF2Win">Questions from your slides</span></div><div class="win-body "><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-file-question"/></svg><span data-i18n="exQuestion">Practice question</span></h4><p class="title" data-i18n="exQ">What does the search time in a BST depend on?</p><div class="opt" data-i18n="exO1">The number of leaf nodes</div><div class="opt right" data-i18n="exO2">The height of the tree</div><p style="margin-top:10px"><span class="chip"><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg><span data-i18n="exLinked">From slide 12</span></span></p></div><p style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip" data-i18n="qMcq">Multiple choice</span><span class="chip" data-i18n="qTf">True or false</span><span class="chip" data-i18n="qShort">Short answer</span><span class="chip" data-i18n="qEssay">Essay</span></p></div></div></div></article>
+<article class="feature"><div class="feature-text"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-target"/></svg></span>
+<h3 class="h2" data-i18n="pF3">Weakness detection and performance</h3><p class="lead" style="margin-top:12px" data-i18n="pF3D">FinalQ keeps track of what you miss and sends you back to the right slide.</p><ul class="ticks"><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF3T0">Weak topics from your own answers</span></li><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF3T1">A report after every exam</span></li><li><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pF3T2">Progress and accuracy over time</span></li></ul></div><div><div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="pF3Win">Your performance</span></div><div class="win-body "><div class="stats"><div class="panel"><b dir="ltr">72%</b><span data-i18n="stAcc">Accuracy</span></div><div class="panel"><b>18</b><span data-i18n="stAns">Answered</span></div><div class="panel"><b>3</b><span data-i18n="stWeak">Weak topics</span></div></div><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-target"/></svg><span data-i18n="stFocus">Review these next</span></h4><div><div class="row"><span data-i18n="w1">Tree balancing</span><b dir="ltr">40%</b></div><div class="bar"><i style="width:40%"></i></div></div><div><div class="row"><span data-i18n="w2">Hash collisions</span><b dir="ltr">55%</b></div><div class="bar"><i style="width:55%"></i></div></div><div><div class="row"><span data-i18n="w3">Graph traversal</span><b dir="ltr">64%</b></div><div class="bar"><i style="width:64%"></i></div></div></div></div></div></div></article>
+<h3 class="h3" style="margin-bottom:12px" data-i18n="pMore">And also</h3>
+<ul class="mini-grid"><li class="mini" tabindex="0"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-clipboard-check"/></svg></span><div><b data-i18n="mPractice">Practice and exam modes</b><p data-i18n="mPracticeD">Instant feedback, or a timed exam.</p></div></li><li class="mini" tabindex="0"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-file-chart"/></svg></span><div><b data-i18n="mReports">Exam reports</b><p data-i18n="mReportsD">Your score and what to revise.</p></div></li><li class="mini" tabindex="0"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-chart"/></svg></span><div><b data-i18n="mAnalytics">Analytics</b><p data-i18n="mAnalyticsD">How your study is going.</p></div></li><li class="mini" tabindex="0"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-brain-circuit"/></svg></span><div><b data-i18n="mAssistant">AI assistant</b><p data-i18n="mAssistantD">Ask about your lecture.</p></div></li><li class="mini" tabindex="0"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-layers"/></svg></span><div><b data-i18n="mCards">Flashcards</b><p data-i18n="mCardsD">Review key ideas quickly.</p></div></li><li class="mini" tabindex="0"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-note"/></svg></span><div><b data-i18n="mNotes">Notes and highlights</b><p data-i18n="mNotesD">Keep your own notes with the slide.</p></div></li><li class="mini" tabindex="0"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-calendar"/></svg></span><div><b data-i18n="mPlanner">Study planner</b><p data-i18n="mPlannerD">Arrange what to study and when.</p></div></li><li class="mini" tabindex="0"><span class="feature-icon"><svg class="ic " aria-hidden="true"><use href="#i-languages"/></svg></span><div><b data-i18n="mLang">Two languages</b><p data-i18n="mLangD">Arabic and English interface.</p></div></li></ul></div></section>
+<section id="how" class="section" data-spy><div class="wrap"><div class="head"><span class="eyebrow" data-i18n="pHowEyebrow">How it works</span><h2 class="h2" data-i18n="pHowTitle">From a lecture file to exam practice in four steps</h2></div><ol class="timeline">
+<li class="step"><span class="step-num" aria-hidden="true">1</span><div class="step-text"><h3 class="h3" data-i18n="s1">Upload</h3><p class="small" data-i18n="s1D">Add a PDF, PowerPoint, Word, text or image file.</p></div><div class="panel"><div class="row"><span class="chip"><svg class="ic " aria-hidden="true"><use href="#i-upload"/></svg><span dir="ltr">Data-Structures-05.pptx</span></span><span dir="ltr">100%</span></div><div class="bar"><i style="width:100%"></i></div></div></li>
+<li class="step"><span class="step-num" aria-hidden="true">2</span><div class="step-text"><h3 class="h3" data-i18n="s2">Analyze</h3><p class="small" data-i18n="s2D">FinalQ splits the lecture into slides and reads each one.</p></div><div class="panel"><div class="row"><span data-i18n="s2a">Reading slides</span><b dir="ltr">24 / 36</b></div><div class="bar"><i style="width:66%"></i></div></div></li>
+<li class="step"><span class="step-num" aria-hidden="true">3</span><div class="step-text"><h3 class="h3" data-i18n="s3">Learn and practice</h3><p class="small" data-i18n="s3D">Study the explanations and answer the questions.</p></div><div class="panel"><p data-i18n="s3p">Explanation, highlights and questions under each slide.</p><div class="opt right" data-i18n="exO2">The height of the tree</div></div></li>
+<li class="step"><span class="step-num" aria-hidden="true">4</span><div class="step-text"><h3 class="h3" data-i18n="s4">Review results</h3><p class="small" data-i18n="s4D">See your score and the topics to revisit.</p></div><div class="panel"><div class="row"><span data-i18n="s4a">Exam score</span><b dir="ltr">16 / 20</b></div><div class="bar"><i style="width:80%"></i></div><p class="small" data-i18n="s4b">Revise: tree balancing</p></div></li>
+</ol></div></section>
+<section id="compare" class="section alt" data-spy><div class="wrap"><div class="head"><span class="eyebrow" data-i18n="pBaEyebrow">Before and after</span><h2 class="h2" data-i18n="pBaTitle">From a dense slide to something you can study</h2></div>
+<div class="compare">
+<div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="pBefore">Before: the lecture slide</span></div><div class="win-body "><p class="dense" dir="ltr" lang="en" style="text-align:left">A binary search tree is a rooted binary tree data structure with the key of each internal node being greater than all the keys in the respective node&#39;s left subtree and less than the ones in its right subtree. The time complexity of operations on the binary search tree is linear with respect to the height of the tree. Binary search trees allow binary search for fast lookup, addition and removal of data items. Performance depends on the order of insertion, since a degenerate tree behaves like a linked list with O(n) cost.</p></div></div>
+<div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="pAfter">After: with FinalQ</span></div><div class="win-body "><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-sparkles"/></svg><span data-i18n="exExplain">AI explanation</span></h4><p dir="rtl" lang="ar">شجرة البحث الثنائية بترتّب القيم: الأصغر على الشمال والأكبر على اليمين. <mark class="exam">وقت البحث O(h) وبيعتمد على ارتفاع الشجرة</mark>، فالشجرة المتوازنة أسرع بكتير.</p></div><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-target"/></svg><span data-i18n="pKey">Exam points</span></h4><ul><li><mark class="exam"><span data-i18n="pKey1">Search, insert and delete cost O(h)</span></mark></li><li><span data-i18n="pKey2">Worst case is O(n) when the tree is a chain</span></li></ul></div><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-file-question"/></svg><span data-i18n="exQuestion">Practice question</span></h4><p class="title" data-i18n="exQ">What does the search time in a BST depend on?</p><div class="opt" data-i18n="exO1">The number of leaf nodes</div><div class="opt right" data-i18n="exO2">The height of the tree</div></div></div></div>
+</div><p class="example-note" data-i18n="exNote">Illustrative example</p></div></section>
+<section id="demo" class="section" data-spy><div class="wrap"><div class="head"><span class="eyebrow" data-i18n="pDemoEyebrow">Product tour</span><h2 class="h2" data-i18n="pDemoTitle">See the whole journey</h2></div>
+<div class="tabs" role="tablist" aria-label="Product steps" data-i18n-aria="pDemoTabs"><button type="button" class="tab" role="tab" id="tab-demo-upload" aria-controls="demo-upload" aria-selected="true" tabindex="0"><svg class="ic " aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n="dUp">Upload</span></button><button type="button" class="tab" role="tab" id="tab-demo-analysis" aria-controls="demo-analysis" aria-selected="false" tabindex="-1"><svg class="ic " aria-hidden="true"><use href="#i-brain-circuit"/></svg><span data-i18n="dAn">Analysis</span></button><button type="button" class="tab" role="tab" id="tab-demo-explanation" aria-controls="demo-explanation" aria-selected="false" tabindex="-1"><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg><span data-i18n="dEx">Explanation</span></button><button type="button" class="tab" role="tab" id="tab-demo-questions" aria-controls="demo-questions" aria-selected="false" tabindex="-1"><svg class="ic " aria-hidden="true"><use href="#i-file-question"/></svg><span data-i18n="dQ">Questions</span></button><button type="button" class="tab" role="tab" id="tab-demo-results" aria-controls="demo-results" aria-selected="false" tabindex="-1"><svg class="ic " aria-hidden="true"><use href="#i-chart"/></svg><span data-i18n="dRe">Results</span></button></div><div class="demo">
+<div role="tabpanel" id="demo-upload" aria-labelledby="tab-demo-upload" tabindex="0" class=""><div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="dUp">Upload</span></div><div class="win-body "><div class="row"><span class="chip"><svg class="ic " aria-hidden="true"><use href="#i-upload"/></svg><span dir="ltr">Data-Structures-05.pptx</span></span><span dir="ltr">100%</span></div><div class="bar"><i style="width:100%"></i></div><p class="small" data-i18n="dUpD">Choose a file, or paste it into a folder in your library.</p></div></div></div>
+<div role="tabpanel" id="demo-analysis" aria-labelledby="tab-demo-analysis" tabindex="0" class="hidden"><div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="dAn">Analysis</span></div><div class="win-body "><div class="row"><span data-i18n="s2a">Reading slides</span><b dir="ltr">24 / 36</b></div><div class="bar"><i style="width:66%"></i></div><p class="small" data-i18n="dAnD">Text is extracted slide by slide so every explanation keeps its page number.</p></div></div></div>
+<div role="tabpanel" id="demo-explanation" aria-labelledby="tab-demo-explanation" tabindex="0" class="hidden"><div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="dEx">Explanation</span></div><div class="win-body "><div class="split" style="display:grid;gap:12px"><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg><span data-i18n="exSlide">Slide 12</span></h4><div dir="ltr" lang="en" style="text-align:left"><p class="title">Binary Search Tree</p><ul><li>Left subtree keys &lt; node key</li><li>Right subtree keys &gt; node key</li><li>Search cost: O(h), h = height</li></ul></div></div><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-sparkles"/></svg><span data-i18n="exExplain">AI explanation</span></h4><p dir="rtl" lang="ar">شجرة البحث الثنائية بترتّب القيم: الأصغر على الشمال والأكبر على اليمين. <mark class="exam">وقت البحث O(h) وبيعتمد على ارتفاع الشجرة</mark>، فالشجرة المتوازنة أسرع بكتير.</p></div></div></div></div></div>
+<div role="tabpanel" id="demo-questions" aria-labelledby="tab-demo-questions" tabindex="0" class="hidden"><div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="dQ">Questions</span></div><div class="win-body "><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-file-question"/></svg><span data-i18n="exQuestion">Practice question</span></h4><p class="title" data-i18n="exQ">What does the search time in a BST depend on?</p><div class="opt" data-i18n="exO1">The number of leaf nodes</div><div class="opt right" data-i18n="exO2">The height of the tree</div><p style="margin-top:10px"><span class="chip"><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg><span data-i18n="exLinked">From slide 12</span></span></p></div></div></div></div>
+<div role="tabpanel" id="demo-results" aria-labelledby="tab-demo-results" tabindex="0" class="hidden"><div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="dRe">Results</span></div><div class="win-body "><div class="panel"><div class="row"><span data-i18n="s4a">Exam score</span><b dir="ltr">16 / 20</b></div><div class="bar"><i style="width:80%"></i></div><p class="small" data-i18n="s4b">Revise: tree balancing</p></div><div class="cols" role="img" aria-label="Example chart of scores rising over five exams" data-i18n-aria="dChart"><i style="height:35%"></i><i style="height:48%"></i><i style="height:55%"></i><i style="height:72%"></i><i style="height:80%"></i></div></div></div></div>
+<p class="example-note" data-i18n="exNote">Illustrative example</p></div></div></section>
+<section id="pricing" class="section alt" data-spy><div class="wrap"><div class="head"><span class="eyebrow" data-i18n="pPriceEyebrow">Pricing</span><h2 class="h2" data-i18n="pPriceTitle">Start free, upgrade when you need more</h2><p class="lead" data-i18n="pPriceSub">Both plans include every feature. Only the limits differ.</p></div>
+<div class="plans">
+<article class="plan"><h3 class="h3" data-i18n="pFree">Free</h3><p class="price"><b>0</b><span data-i18n="pFreeUnit">EGP</span></p><p class="small" data-i18n="pFreePeriod">No payment needed</p><ul class="limits"><li><b data-lim="free.lecturesPerMonth">3</b><span data-i18n="lLec">lectures a month</span></li><li><b data-lim="free.slidesPerFile">60</b><span data-i18n="lSlides">slides per file</span></li><li><b data-lim="free.questionsPerMonth">50</b><span data-i18n="lQ">AI questions a month</span></li><li><b data-lim="free.messagesPerDay">20</b><span data-i18n="lMsg">assistant messages a day</span></li><li><b data-lim="free.storageBytes">200 MB</b><span data-i18n="lStore">storage</span></li></ul><button type="button" class="btn btn-outline btn-lg btn-block" onclick="openAuthOverlay('register')" ><span data-i18n="pFreeCta">Start free</span></button></article>
+<article class="plan pro"><div class="row"><h3 class="h3" data-i18n="pPro">FinalQ Pro</h3><span class="chip" data-i18n="pProBadge">Higher limits</span></div><p class="price"><b data-price>400</b><span data-i18n="pPerMonth">EGP / month</span></p><p class="small" data-i18n="pProPeriod">One month at a time, no auto-renewal</p><ul class="limits"><li><b data-lim="pro.lecturesPerMonth">30</b><span data-i18n="lLec">lectures a month</span></li><li><b data-lim="pro.slidesPerFile">60</b><span data-i18n="lSlides">slides per file</span></li><li><b data-lim="pro.questionsPerMonth">500</b><span data-i18n="lQ">AI questions a month</span></li><li><b data-lim="pro.messagesPerDay">200</b><span data-i18n="lMsg">assistant messages a day</span></li><li><b data-lim="pro.storageBytes">2 GB</b><span data-i18n="lStore">storage</span></li></ul><button type="button" class="btn btn-primary btn-lg btn-block" onclick="startPro()" ><span data-i18n="pProCta">Get Pro</span></button></article>
 </div>
+<div class="table-wrap"><table><caption class="sr-only" data-i18n="cCaption">Plan comparison</caption><thead><tr><th scope="col" data-i18n="cLimit">Limit</th><th scope="col" data-i18n="pFree">Free</th><th scope="col" data-i18n="pPro">FinalQ Pro</th></tr></thead><tbody><tr><td data-i18n="clLec">Lectures a month</td><td dir="ltr" data-lim="free.lecturesPerMonth">3</td><td dir="ltr" data-lim="pro.lecturesPerMonth">30</td></tr><tr><td data-i18n="clSlides">Slides per file</td><td dir="ltr" data-lim="free.slidesPerFile">60</td><td dir="ltr" data-lim="pro.slidesPerFile">60</td></tr><tr><td data-i18n="clQ">AI questions a month</td><td dir="ltr" data-lim="free.questionsPerMonth">50</td><td dir="ltr" data-lim="pro.questionsPerMonth">500</td></tr><tr><td data-i18n="clMsg">Assistant messages a day</td><td dir="ltr" data-lim="free.messagesPerDay">20</td><td dir="ltr" data-lim="pro.messagesPerDay">200</td></tr><tr><td data-i18n="clStore">Storage</td><td dir="ltr" data-lim="free.storageBytes">200 MB</td><td dir="ltr" data-lim="pro.storageBytes">2 GB</td></tr><tr><td data-i18n="cAll">All study features</td><td><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span class="sr-only" data-i18n="yes">Yes</span></td><td><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span class="sr-only" data-i18n="yes">Yes</span></td></tr></tbody></table></div>
+<div class="notes-grid"><div class="panel"><p class="title" data-i18n="n1">How to subscribe</p><p class="small" data-i18n="n1D">Create an account, open the Account page and send your payment reference. Pro starts once an admin confirms it.</p></div><div class="panel"><p class="title" data-i18n="n2">Renewal and cancellation</p><p class="small" data-i18n="n2D">Nothing renews by itself, so there is nothing to cancel. Renewing early adds another month.</p></div><div class="panel"><p class="title" data-i18n="n3">When it ends</p><p class="small" data-i18n="n3D">Your account goes back to the Free limits. Your lectures and results stay.</p></div><div class="panel"><p class="title" data-i18n="n4">When limits reset</p><p class="small" data-i18n="n4D">Assistant messages reset every day; the other counters every month (UTC).</p></div></div></div></section>
+<section id="universities" class="section hidden" data-spy><div class="wrap"><div class="head"><h2 class="h2" data-i18n="pUniTitle">Pick your university when you sign up</h2><p class="lead" data-i18n="pUniSub">The list covers public, private, national, technological and international universities in Egypt.</p></div>
+<ul class="unis" id="uni-list"></ul><p style="text-align:center;margin-top:20px"><button type="button" id="uni-more" class="btn btn-outline"></button></p>
+<p class="example-note" data-i18n="pUniNote">Names are listed for sign-up only and do not mean a partnership or endorsement.</p></div></section>
+<section id="privacy" class="section alt" data-spy><div class="wrap"><div class="head"><span class="eyebrow" data-i18n="pPrivEyebrow">Privacy and file security</span><h2 class="h2" data-i18n="pPrivTitle">What happens to your files</h2></div><div class="privacy"><div><svg class="ic " aria-hidden="true"><use href="#i-lock"/></svg><div><h3 style="font-weight:800" data-i18n="v1">Private to your account</h3><p data-i18n="v1D">Your lectures are stored on the server under random names and only your account can open them. What you post in a study group is visible to its members.</p></div></div><div><svg class="ic " aria-hidden="true"><use href="#i-shield"/></svg><div><h3 style="font-weight:800" data-i18n="v2">Passwords are hashed</h3><p data-i18n="v2D">Passwords are never stored as plain text.</p></div></div><div><svg class="ic " aria-hidden="true"><use href="#i-brain-circuit"/></svg><div><h3 style="font-weight:800" data-i18n="v3">How AI is used</h3><p data-i18n="v3D">Slide text and images are sent to Anthropic’s AI to write explanations and questions.</p></div></div><div><svg class="ic " aria-hidden="true"><use href="#i-trash"/></svg><div><h3 style="font-weight:800" data-i18n="v4">You can delete it</h3><p data-i18n="v4D">Deleting a lecture removes its file, slides and questions. Deleting your account removes your data and files.</p></div></div></div></div></section>
+<section id="faq" class="section" data-spy><div class="wrap faq"><div class="faq-side"><span class="eyebrow" data-i18n="pFaqEyebrow">FAQ</span><h2 class="h2" data-i18n="pFaqTitle">Questions students ask</h2><p class="lead" style="margin:12px 0 20px" data-i18n="pFaqSub">Short answers about files, limits and payment.</p>
+<a class="btn btn-outline hidden" data-needs-support data-support-link><svg class="ic " aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="pContact">Contact support</span></a></div><div><details><summary><span data-i18n="q0">What is FinalQ?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a0">A study tool that turns your own lecture files into slide-by-slide explanations, questions, exams and revision.</p></details><details><summary><span data-i18n="q1">How does the analysis work?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a1">The file is split into slides or pages, their content is read, and the AI writes the explanation for each one.</p></details><details><summary><span data-i18n="q2">Which file formats can I upload?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a2">PDF, PowerPoint (PPTX), Word (DOCX), plain text (TXT), PNG and JPG, up to 50 MB per file. A scanned PDF with no text layer may not be read.</p></details><details><summary><span data-i18n="q3">How are questions generated?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a3">The AI writes them from the slides you choose, and each one stays linked to its source slide.</p></details><details><summary><span data-i18n="q4">Is the AI always accurate?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a4">No. It can make mistakes, so check important points against your lecture and your course material.</p></details><details><summary><span data-i18n="q5">What are the free limits?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a5">See the pricing table above: lectures and questions are counted per month, assistant messages per day.</p></details><details><summary><span data-i18n="q6">How does Pro work?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a6">You pay for one month, send the payment reference from your Account page, and Pro starts once it is confirmed.</p></details><details><summary><span data-i18n="q7">Can I cancel?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a7">There is no auto-renewal, so you are never charged again unless you pay again.</p></details><details><summary><span data-i18n="q8">What happens to my files?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p data-i18n="a8">They stay in your private library until you delete them or delete your account.</p></details><details class="hidden" data-needs-support><summary><span data-i18n="q9">How do I contact support?</span><span><svg class="ic plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic minus" aria-hidden="true"><use href="#i-minus"/></svg></span></summary><p><span data-i18n="a9">Send an email to</span> <a class="link" data-support-link dir="ltr"></a></p></details></div></div></section>
+<section class="section" style="padding-top:0"><div class="wrap"><div class="final"><h2 class="h2" data-i18n="pFinalTitle">Your next lecture, explained</h2><p data-i18n="pFinalSub">Create a free account and upload your first file.</p><button type="button" class="btn btn-primary btn-lg" onclick="openAuthOverlay('register')" ><span data-i18n="pTry">Try for free</span></button></div></div></section>
+</main>
+<footer class="footer"><div class="wrap"><div class="footer-grid">
+<div><span class="brand" ><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Final<b>Q</b></span></span><p class="small" style="margin-top:12px;max-width:34ch" data-i18n="pFootDesc">Explanations, questions and exam practice from your own lectures.</p></div>
+<div><h3 data-i18n="fProduct">Product</h3><ul><li><a href="#features" data-i18n="pNavFeatures">Features</a></li><li><a href="#how" data-i18n="pNavHow">How it works</a></li><li><a href="#pricing" data-i18n="pNavPricing">Pricing</a></li></ul></div>
+<div><h3 data-i18n="fSupport">Support</h3><ul><li><a href="#faq" data-i18n="pNavFaq">FAQ</a></li><li><button type="button" class="link" onclick="openAuthOverlay('login')"><span data-i18n="pLogin">Log in</span></button></li><li class="hidden" data-needs-support><a data-support-link><span data-i18n="pContact">Contact support</span></a></li></ul></div>
+<div><h3 data-i18n="fLegal">Legal and privacy</h3><ul><li><a href="#privacy" data-i18n="fPrivacy">Privacy and file security</a></li></ul>
+<div id="social-block" class="hidden"><h3 style="margin-top:16px" data-i18n="fSocial">Follow us</h3><ul id="social-list"></ul></div></div>
+</div><p class="footer-bottom">© <span data-year>2027</span> FinalQ. <span data-i18n="fRights">All rights reserved.</span></p></div></footer>
+</div>
+
+<div id="auth-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+<div class="auth-main">
+<div class="auth-top"><button type="button" class="btn btn-outline" onclick="backToLanding()" aria-label="Back · رجوع"><svg class="ic flip" aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="backHome">Back to home</span></button><div class="nav-actions"><button type="button" class="icon-btn lang" onclick="toggleLanguage()" aria-label="التبديل إلى العربية" data-i18n-aria="pLang"><svg class="ic " aria-hidden="true"><use href="#i-globe"/></svg><span class="lang-label-sync">العربية</span></button><button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Switch light or dark mode" data-i18n-aria="pTheme"><svg class="ic theme-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ic theme-sun" aria-hidden="true"><use href="#i-sun"/></svg></button></div></div>
+<div class="auth-box">
+<span class="brand" ><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Final<b>Q</b></span></span>
+<h2 id="auth-title" class="h2" style="margin-top:20px"></h2>
+<p id="auth-sub" class="small" style="margin-bottom:16px"></p>
+<div id="auth-tabs" role="tablist">
+<button class="auth-tab" type="button" role="tab" id="tab-login" onclick="switchAuthMode('login')" data-i18n="login">Log in</button>
+<button class="auth-tab" type="button" role="tab" id="tab-register" onclick="switchAuthMode('register')" data-i18n="register">Create account</button>
+</div>
+<div id="auth-message" class="msg hidden" role="alert"></div>
+<div id="google-block" class="hidden">
+<div id="google-button" style="display:flex;justify-content:center;min-height:44px"></div>
+<p class="or"><span data-i18n="pOr">or with your email</span></p>
+</div>
+
+<form id="form-login" class="stack" onsubmit="submitLogin(event)" novalidate>
+<div><label for="login-email"><span data-i18n="email">Email</span></label><input type="email" id="login-email" autocomplete="username" required maxlength="256" dir="ltr" placeholder="name@gmail.com" aria-describedby="login-email-error"><p class="field-error" id="login-email-error" aria-live="polite"></p></div>
+<div><label for="login-pass"><span data-i18n="password">Password</span></label><div class="pass"><input type="password" id="login-pass" autocomplete="current-password" required maxlength="128" dir="ltr" aria-describedby="login-pass-error"><button type="button" class="eye" aria-pressed="false" onclick="togglePass('login-pass', this)" aria-label="Show password" data-i18n-aria="pShowPass"><svg class="ic " aria-hidden="true"><use href="#i-eye"/></svg></button></div><p class="field-error" id="login-pass-error" aria-live="polite"></p></div>
+<div class="row"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="login-remember" checked><span data-i18n="rememberMe">Remember me</span></label><button class="link" type="button" onclick="switchAuthMode('forgot')" data-i18n="forgotPass">Forgot password?</button></div>
+<button class="btn btn-primary btn-lg btn-block" type="submit" data-i18n="pLogin">Log in</button>
+<p class="small" style="text-align:center"><span data-i18n="pNoAccount">New to FinalQ?</span> <button class="link" type="button" onclick="switchAuthMode('register')" data-i18n="pCreate">Create an account</button></p>
+</form>
+
+<form id="form-register" class="stack hidden" onsubmit="submitRegister(event)" novalidate>
+<ol class="progress" aria-label="Registration steps" data-i18n-aria="pProgress"><li id="prog-1" class="on"><span data-i18n="pStep1">1. Your account</span></li><li id="prog-2"><span data-i18n="pStep2">2. Your studies</span></li></ol>
+<fieldset id="reg-step1" class="stack">
+<div><label for="reg-name"><span data-i18n="fullName">Full name</span></label><input type="text" id="reg-name" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="reg-name-error"><p class="field-error" id="reg-name-error" aria-live="polite"></p></div>
+<div><label for="reg-email"><span data-i18n="email">Email</span></label><input type="email" id="reg-email" autocomplete="username" required maxlength="256" dir="ltr" placeholder="name@gmail.com" aria-describedby="reg-email-error"><p class="field-error" id="reg-email-error" aria-live="polite"></p></div>
+<div><label for="reg-pass"><span data-i18n="password">Password</span></label><div class="pass"><input type="password" id="reg-pass" autocomplete="new-password" required minlength="8" maxlength="128" dir="ltr" aria-describedby="reg-pass-error"><button type="button" class="eye" aria-pressed="false" onclick="togglePass('reg-pass', this)" aria-label="Show password" data-i18n-aria="pShowPass"><svg class="ic " aria-hidden="true"><use href="#i-eye"/></svg></button></div><div class="meter" id="reg-meter" data-score="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="small" id="reg-strength"></p><p class="field-error" id="reg-pass-error" aria-live="polite"></p></div>
+<div><label for="reg-pass2"><span data-i18n="confirmPassword">Confirm password</span></label><div class="pass"><input type="password" id="reg-pass2" autocomplete="new-password" required maxlength="128" dir="ltr" aria-describedby="reg-pass2-error"><button type="button" class="eye" aria-pressed="false" onclick="togglePass('reg-pass2', this)" aria-label="Show password" data-i18n-aria="pShowPass"><svg class="ic " aria-hidden="true"><use href="#i-eye"/></svg></button></div><p class="field-error" id="reg-pass2-error" aria-live="polite"></p></div>
+<button class="btn btn-primary btn-lg btn-block" type="submit" data-i18n="pNext">Continue</button>
+</fieldset>
+<fieldset id="reg-step2" class="stack hidden">
+<div><label><span data-i18n="university">University</span></label><div id="reg-uni"></div></div>
+<div><label><span data-i18n="faculty">Faculty</span></label><div id="reg-faculty"></div></div>
+<p class="field-error" id="reg-step2-error" aria-live="polite"></p>
+<div class="row"><button class="btn btn-outline btn-lg" type="button" onclick="registerStep(1)" data-i18n="pBack">Back</button><button class="btn btn-primary btn-lg btn-block" type="submit" data-i18n="pCreate">Create an account</button></div>
+</fieldset>
+</form>
+
+<form id="form-otp" class="stack hidden" onsubmit="submitOtp(event)" novalidate>
+<p class="small"><span data-i18n="pOtpSent">Enter the 6-digit code we sent to</span> <b id="otp-email" dir="ltr"></b></p>
+<div><label for="otp-code"><span data-i18n="pOtpLabel">Verification code</span></label><input type="text" id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="otp" oninput="otpInput(this)" placeholder="••••••" aria-describedby="otp-code-error"><p class="field-error" id="otp-code-error" aria-live="polite"></p></div>
+<button class="btn btn-primary btn-lg btn-block" type="submit" data-i18n="pOtpVerify">Confirm and continue</button>
+<div class="row"><button type="button" id="otp-resend" class="link" onclick="resendCode()"></button><button class="link" type="button" onclick="leaveOtp()" data-i18n="pOtpChange">Change email</button></div>
+<p class="small" data-i18n="pOtpHint">The code lasts 10 minutes. Check the spam folder if you do not see it.</p>
+</form>
+
+<form id="form-forgot" class="stack hidden" onsubmit="submitForgot(event)" novalidate>
+<div><label for="forgot-email"><span data-i18n="email">Email</span></label><input type="email" id="forgot-email" autocomplete="username" required maxlength="256" dir="ltr" placeholder="name@gmail.com" aria-describedby="forgot-email-error"><p class="field-error" id="forgot-email-error" aria-live="polite"></p></div>
+<button class="btn btn-primary btn-lg btn-block" type="submit" data-i18n="sendReset">Send reset link</button>
+<button class="link" type="button" onclick="switchAuthMode('login')" data-i18n="backToLogin">Back to log in</button>
+</form>
+
+<form id="form-reset" class="stack hidden" onsubmit="submitReset(event)" novalidate>
+<div><label for="reset-pass"><span data-i18n="pNewPass">New password</span></label><div class="pass"><input type="password" id="reset-pass" autocomplete="new-password" required minlength="8" maxlength="128" dir="ltr" aria-describedby="reset-pass-error"><button type="button" class="eye" aria-pressed="false" onclick="togglePass('reset-pass', this)" aria-label="Show password" data-i18n-aria="pShowPass"><svg class="ic " aria-hidden="true"><use href="#i-eye"/></svg></button></div><p class="field-error" id="reset-pass-error" aria-live="polite"></p></div>
+<button class="btn btn-primary btn-lg btn-block" type="submit" data-i18n="pReset">Change password</button>
+</form>
+
+<form id="form-onboarding" class="stack hidden" onsubmit="submitOnboarding(event)">
+<div><label><span data-i18n="university">University</span></label><div id="onb-uni"></div></div>
+<div><label><span data-i18n="faculty">Faculty</span></label><div id="onb-faculty"></div></div>
+<div><label for="onb-year"><span data-i18n="year">Academic year</span></label><select id="onb-year"><option value="">—</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></div>
+<div><label for="onb-program"><span data-i18n="dept">Department / major</span></label><input type="text" id="onb-program" maxlength="200"></div>
+<div><label for="onb-lang"><span data-i18n="explainLang">Explanation language</span></label><select id="onb-lang"><option value="mixed">English + العربية</option><option value="en">English</option><option value="ar">العربية</option></select></div>
+<div class="row"><button class="btn btn-outline btn-lg" type="button" onclick="skipOnboarding()" data-i18n="skip">Skip for now</button><button class="btn btn-primary btn-lg btn-block" type="submit" data-i18n="saveStart">Save and start</button></div>
+</form>
+</div></div>
+<aside class="auth-side">
+<h2 class="h2" data-i18n="pSideTitle">Your lectures, explained and turned into practice</h2>
+<p data-i18n="pSideSub">Slide-by-slide explanations, linked questions and exam practice.</p>
+<div class="win"><div class="win-bar" aria-hidden="false"><i></i><i></i><i></i><span data-i18n="exWin">Lecture studio</span></div><div class="win-body "><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-sparkles"/></svg><span data-i18n="exExplain">AI explanation</span></h4><p dir="rtl" lang="ar">شجرة البحث الثنائية بترتّب القيم: الأصغر على الشمال والأكبر على اليمين. <mark class="exam">وقت البحث O(h) وبيعتمد على ارتفاع الشجرة</mark>، فالشجرة المتوازنة أسرع بكتير.</p></div><div class="panel"><h4><svg class="ic " aria-hidden="true"><use href="#i-file-question"/></svg><span data-i18n="exQuestion">Practice question</span></h4><p class="title" data-i18n="exQ">What does the search time in a BST depend on?</p><div class="opt" data-i18n="exO1">The number of leaf nodes</div><div class="opt right" data-i18n="exO2">The height of the tree</div><p style="margin-top:10px"><span class="chip"><svg class="ic " aria-hidden="true"><use href="#i-book-open-text"/></svg><span data-i18n="exLinked">From slide 12</span></span></p></div></div></div>
+</aside>
 </div>
 
   <div id="app-shell" class="hidden flex flex-1 min-h-screen">
@@ -444,9 +212,7 @@
       <!-- Brand -->
       <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 shrink-0">
         <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigate('dashboard')">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-ai flex items-center justify-center text-white shadow-sm">
-            <i class="fa-solid fa-graduation-cap"></i>
-          </div>
+          <svg class="w-9 h-9" aria-hidden="true"><use href="#i-logo"/></svg>
           <div class="leading-tight">
             <div class="font-extrabold text-base tracking-tight">Final<span class="text-brand dark:text-ai">Q</span></div>
             <div class="text-[10px] font-medium text-slate-400 uppercase tracking-wider" data-i18n="brandTag">Lecture Studio</div>
@@ -557,9 +323,12 @@
 </div>
 
   <script src="js/i18n.js"></script>
+  <script src="js/i18n-public.js"></script>
+  <script src="js/site-config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/picker.js"></script>
+  <script src="js/landing.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
   <script src="js/views/dashboard.js"></script>

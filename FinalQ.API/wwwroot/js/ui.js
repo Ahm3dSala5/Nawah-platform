@@ -45,16 +45,20 @@ async function busy(button, action) {
   finally { if (button) button.disabled = false; }
 }
 
-function applyTheme(dark) {
+function applyTheme(dark, remember = false) {
   document.documentElement.classList.toggle('dark', dark);
   document.documentElement.classList.toggle('light', !dark);
   document.querySelectorAll('.theme-icon-sync, #theme-icon').forEach(i => {
     i.classList.toggle('fa-sun', dark);
     i.classList.toggle('fa-moon', !dark);
   });
-  localStorage.setItem('finalq.theme', dark ? 'dark' : 'light');
+  // Only an explicit choice is saved, so the site keeps following the device until then.
+  if (remember) localStorage.setItem('finalq.theme', dark ? 'dark' : 'light');
 }
-const toggleTheme = () => applyTheme(!document.documentElement.classList.contains('dark'));
+function toggleTheme() {
+  applyTheme(!document.documentElement.classList.contains('dark'), true);
+  renderGoogle();
+}
 
 function applyLanguage() {
   document.documentElement.lang = state.lang;
@@ -65,8 +69,18 @@ function applyLanguage() {
     const text = i18n[state.lang][el.dataset.i18n];
     if (text) el.textContent = text;
   });
+  for (const [attr, target] of [['data-i18n-html', 'innerHTML'], ['data-i18n-aria', 'aria-label'], ['data-i18n-ph', 'placeholder']])
+    document.querySelectorAll(`[${attr}]`).forEach(el => {
+      const text = i18n[state.lang][el.getAttribute(attr)];
+      if (!text) return;
+      if (target === 'innerHTML') el.innerHTML = text; else el.setAttribute(target, text);
+    });
+  document.title = L('FinalQ — Understand your lectures and practise for exams', 'FinalQ — افهم محاضراتك واتدرب على الامتحان');
   applyPricing();
   academic.refresh();
+  landing.refresh();
+  authHeading();
+  renderGoogle();
 }
 function toggleLanguage() {
   state.lang = state.lang === 'en' ? 'ar' : 'en';
@@ -81,12 +95,8 @@ function applyPricing() {
   if (!c) return;
   const gb = b => b >= 2 ** 30 ? `${+(b / 2 ** 30).toFixed(1)} GB` : `${Math.round(b / 2 ** 20)} MB`;
   document.querySelectorAll('[data-price]').forEach(el => el.textContent = c.priceEgp);
-  $('lim-lectures').textContent = c.pro.lecturesPerMonth;
-  $('lim-slides').textContent = c.pro.slidesPerFile;
-  $('lim-questions').textContent = c.pro.questionsPerMonth;
-  $('lim-messages').textContent = c.pro.messagesPerDay;
-  $('lim-storage').textContent = gb(c.pro.storageBytes);
-  $('free-note').textContent = L(
-    `Free plan: ${c.free.lecturesPerMonth} lectures and ${c.free.questionsPerMonth} AI questions a month. Upgrade any time.`,
-    `الباقة المجانية: ${c.free.lecturesPerMonth} محاضرات و${c.free.questionsPerMonth} سؤال شهرياً. تقدر تشترك في أي وقت.`);
+  document.querySelectorAll('[data-lim]').forEach(el => {
+    const [plan, key] = el.dataset.lim.split('.');
+    el.textContent = key === 'storageBytes' ? gb(c[plan][key]) : c[plan][key];
+  });
 }
