@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# End-to-end check against a running API: register, confirm, sign in, upload a lecture, read its slides.
+set -euo pipefail
+base=http://localhost:5080
+log=${1:?path to the API log}
+
+for _ in $(seq 60); do curl -sf "$base/api/config" >/dev/null && break; sleep 2; done
+
+expect() { # status method path [curl args...]
+  local want=$1 method=$2 path=$3; shift 3
+  local got
+  got=$(curl -s -o body.json -w '%{http_code}' -X "$method" "$base/$path" "$@")
+  [[ $got == "$want" ]] || { echo "$method $path: expected $want, got $got"; cat body.json; exit 1; }
+  echo "ok $method $path $got"
+}
+json=(-H 'Content-Type: application/json')
+
+expect 200 GET ""
+expect 200 GET api/config
+expect 200 GET api/universities
+[[ $(jq length body.json) -gt 100 ]] || { echo "universities missing"; exit 1; }
+university=$(jq -r '.[0].id' body.json)
+expect 200 GET "api/universities/$university/faculties"
+faculty=$(jq -r '.[0].id' body.json)
+account="{\"fullName\":\"Smoke Test\",\"email\":\"smoke@example.com\",\"password\":\"Passw0rd!123\",\"universityId\":\"$university\",\"facultyId\":\"$faculty\"}"
+expect 400 POST api/auth/register "${json[@]}" -d '{"fullName":"","email":"bad","password":"1"}'
+expect 202 POST api/auth/register "${json[@]}" -d "$account"
+expect 409 POST api/auth/register "${json[@]}" -d "$account"
+
+token=
+for _ in $(seq 15); do token=$(grep -o 'verify=[A-F0-9]\{64\}' "$log" | head -1 | cut -d= -f2 || true); [[ -n $token ]] && break; sleep 1; done
+[[ -n $token ]] || { echo "no verification link in the log"; exit 1; }
+expect 204 POST api/auth/verify-email "${json[@]}" -d "{\"token\":\"$token\"}"
+expect 200 POST api/auth/login "${json[@]}" -d '{"email":"smoke@example.com","password":"Passw0rd!123"}'
+auth=(-H "Authorization: Bearer $(jq -r .accessToken body.json)")
+
+for path in me me/profile me/export subscription folders lectures exams flashcards notes plan?from=2027-01-01\&to=2027-02-01 \
+  groups progress/weak-concepts progress/analytics dashboard?today=2027-01-01 assistant/messages auth/sessions countries; do
+  expect 200 GET "api/$path" "${auth[@]}"
+done
+country=$(jq -r '.[0].id' body.json)
+expect 200 GET "api/countries/$country/universities" "${auth[@]}"
+expect 200 PATCH api/me/profile "${auth[@]}" "${json[@]}" -d '{"completeOnboarding":true,"academicYear":2}'
+
+printf 'Binary search trees keep keys ordered.\n\nHeaps keep the largest key at the root.\n' > lecture.txt
+expect 200 POST api/lectures "${auth[@]}" -F file=@lecture.txt
+job=$(jq -r .jobId body.json)
+lecture=$(jq -r .lecture.id body.json)
+for _ in $(seq 30); do
+  expect 200 GET "api/jobs/$job" "${auth[@]}"
+  status=$(jq -r .status body.json)
+  [[ $status == Completed || $status == Failed ]] && break
+  sleep 2
+done
+[[ $status == Completed ]] || { echo "extraction $status"; cat body.json; exit 1; }
+expect 200 GET "api/lectures/$lecture/slides" "${auth[@]}"
+[[ $(jq length body.json) -ge 1 ]] || { echo "no slides"; exit 1; }
+expect 204 DELETE "api/lectures/$lecture" "${auth[@]}"
+expect 204 DELETE api/me "${auth[@]}" "${json[@]}" -d '{"password":"Passw0rd!123"}'

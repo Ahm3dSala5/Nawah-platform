@@ -1,0 +1,16 @@
+global using FinalQ.Application.Abstractions;
+global using FinalQ.Application.Academic;
+global using FinalQ.Application.Account;
+global using FinalQ.Application.Auth;
+global using FinalQ.Application.Common;
+global using FinalQ.Application.Exams;
+global using FinalQ.Application.Generation;
+global using FinalQ.Application.Groups;
+global using FinalQ.Application.Lectures;
+global using FinalQ.Application.Progress;
+global using FinalQ.Application.Students;
+global using FinalQ.Application.Study;
+global using FinalQ.Application.Subscriptions;
+global using FinalQ.Domain.Common;
+global using FinalQ.Domain.Entities;
+global using FinalQ.Domain.Enums;
