@@ -1,16 +1,16 @@
 /* Base typography & smooth transitions */
     body {
-      font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+      font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
     html[dir="rtl"] body {
-      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
     }
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(81, 70, 216, 0.22); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(81, 70, 216, 0.45); }
+    ::-webkit-scrollbar-thumb { background: rgba(79, 59, 214, 0.22); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(79, 59, 214, 0.45); }
 
     /* Highlight Styles: AI vs Student */
     .hl-ai-def { background: rgba(120, 104, 237, 0.16); border-bottom: 2px solid #7868ED; padding: 0 3px; border-radius: 4px; }

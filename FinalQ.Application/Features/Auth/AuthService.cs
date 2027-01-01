@@ -10,6 +10,8 @@ public class AuthService(IUnitOfWork uow, IPasswordService passwords, ITokenServ
     IGoogleTokenVerifier google, AppOptions app)
 {
     private const int MaxFailedLogins = 5;
+    private static readonly TimeSpan CodeLife = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan CodeCooldown = TimeSpan.FromSeconds(60);
 
     private static string Normalize(string value) => value.Trim().ToLowerInvariant();
 
@@ -36,7 +38,7 @@ public class AuthService(IUnitOfWork uow, IPasswordService passwords, ITokenServ
             UserId = user.Id, CountryId = countryId,
             UniversityId = request.UniversityId, FacultyId = request.FacultyId
         }, ct);
-        await SendTokenAsync(user, UserTokenPurpose.EmailVerification, TimeSpan.FromDays(2), ct);
+        await SendCodeAsync(user, ct);
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct)
@@ -113,19 +115,53 @@ public class AuthService(IUnitOfWork uow, IPasswordService passwords, ITokenServ
         return await IssueAsync(user, current.DeviceName, ct);
     }
 
-    public async Task VerifyEmailAsync(VerifyEmailRequest request, CancellationToken ct)
+    // Confirms the address with the emailed one-time code and signs the user in.
+    public async Task<AuthResponse> VerifyEmailAsync(VerifyEmailRequest request, CancellationToken ct)
     {
-        var user = await ConsumeTokenAsync(request.Token, UserTokenPurpose.EmailVerification, ct);
-        user.EmailConfirmedAt ??= DateTime.UtcNow;
-        await uow.SaveChangesAsync(ct);
+        const string invalid = "Invalid or expired code.";
+        var address = Normalize(request.Email);
+        var user = await uow.Repository<User>().Query().FirstOrDefaultAsync(u => u.Email == address, ct);
+        if (user is not { EmailConfirmedAt: null })
+            throw AppException.Invalid(invalid);
+        if (user.LockedUntil > DateTime.UtcNow)
+            throw AppException.Invalid("Too many attempts. Try again later.");
+
+        var token = await uow.Repository<UserToken>().Query()
+            .FirstOrDefaultAsync(t => t.UserId == user.Id && t.Purpose == UserTokenPurpose.EmailVerification, ct);
+        if (token is null || token.UsedAt is not null || token.ExpiresAt <= DateTime.UtcNow)
+            throw AppException.Invalid(invalid);
+
+        // A six digit code is only safe with very few guesses, so wrong ones lock the account and burn the code.
+        if (token.TokenHash != HashCode(user.Id, request.Code))
+        {
+            if (++user.FailedLoginCount >= MaxFailedLogins)
+            {
+                user.LockedUntil = DateTime.UtcNow.AddMinutes(15);
+                user.FailedLoginCount = 0;
+                token.UsedAt = DateTime.UtcNow;
+            }
+            await uow.SaveChangesAsync(ct);
+            throw AppException.Invalid(invalid);
+        }
+
+        token.UsedAt = DateTime.UtcNow;
+        user.EmailConfirmedAt = DateTime.UtcNow;
+        user.FailedLoginCount = 0;
+        user.LockedUntil = null;
+        return await IssueAsync(user, request.DeviceName, ct);
     }
 
+    // Silent for unknown or confirmed addresses, and while the previous code is still fresh.
     public async Task ResendVerificationAsync(EmailRequest request, CancellationToken ct)
     {
         var address = Normalize(request.Email);
         var user = await uow.Repository<User>().Query().FirstOrDefaultAsync(u => u.Email == address, ct);
-        if (user is { EmailConfirmedAt: null })
-            await SendTokenAsync(user, UserTokenPurpose.EmailVerification, TimeSpan.FromDays(2), ct);
+        if (user is not { EmailConfirmedAt: null } || user.LockedUntil > DateTime.UtcNow) return;
+
+        var since = DateTime.UtcNow - CodeCooldown;
+        if (!await uow.Repository<UserToken>().Query().AnyAsync(t =>
+                t.UserId == user.Id && t.Purpose == UserTokenPurpose.EmailVerification && t.CreatedAt > since, ct))
+            await SendCodeAsync(user, ct);
     }
 
     // Returns silently for unknown emails so accounts cannot be enumerated.
@@ -134,7 +170,7 @@ public class AuthService(IUnitOfWork uow, IPasswordService passwords, ITokenServ
         var address = Normalize(request.Email);
         var user = await uow.Repository<User>().Query().FirstOrDefaultAsync(u => u.Email == address, ct);
         if (user is not null)
-            await SendTokenAsync(user, UserTokenPurpose.PasswordReset, TimeSpan.FromHours(1), ct);
+            await SendResetLinkAsync(user, ct);
     }
 
     public async Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken ct)
@@ -182,22 +218,44 @@ public class AuthService(IUnitOfWork uow, IPasswordService passwords, ITokenServ
         return new AuthResponse(access, expires, refresh);
     }
 
-    private async Task SendTokenAsync(User user, UserTokenPurpose purpose, TimeSpan life, CancellationToken ct)
+    private string HashCode(Guid userId, string code) => tokens.HashSecret($"{userId}:{code}");
+
+    // Only the latest code is valid, so older ones are removed before a new one is stored.
+    private async Task SendCodeAsync(User user, CancellationToken ct)
+    {
+        var codes = uow.Repository<UserToken>();
+        var previous = await codes.Query()
+            .Where(t => t.UserId == user.Id && t.Purpose == UserTokenPurpose.EmailVerification).ToListAsync(ct);
+        foreach (var old in previous) codes.Remove(old);
+
+        var code = tokens.CreateCode();
+        await codes.AddAsync(new UserToken
+        {
+            UserId = user.Id,
+            Purpose = UserTokenPurpose.EmailVerification,
+            TokenHash = HashCode(user.Id, code),
+            ExpiresAt = DateTime.UtcNow.Add(CodeLife)
+        }, ct);
+        await uow.SaveChangesAsync(ct);
+        var minutes = (int)CodeLife.TotalMinutes;
+        await email.SendAsync(user.Email, "FinalQ: your verification code",
+            $"Your FinalQ verification code: {code}\nIt expires in {minutes} minutes.\n\n" +
+            $"كود تأكيد حسابك في FinalQ: {code}\nالكود صالح لمدة {minutes} دقائق.", ct);
+    }
+
+    private async Task SendResetLinkAsync(User user, CancellationToken ct)
     {
         var secret = tokens.CreateSecret();
         await uow.Repository<UserToken>().AddAsync(new UserToken
         {
             UserId = user.Id,
-            Purpose = purpose,
+            Purpose = UserTokenPurpose.PasswordReset,
             TokenHash = tokens.HashSecret(secret),
-            ExpiresAt = DateTime.UtcNow.Add(life)
+            ExpiresAt = DateTime.UtcNow.AddHours(1)
         }, ct);
         await uow.SaveChangesAsync(ct);
-        var (subject, action) = purpose == UserTokenPurpose.EmailVerification
-            ? ("Verify your email", "verify")
-            : ("Reset your password", "reset");
-        await email.SendAsync(user.Email, $"FinalQ: {subject}",
-            $"{subject}: {app.BaseUrl.TrimEnd('/')}/#{action}={secret}", ct);
+        await email.SendAsync(user.Email, "FinalQ: Reset your password",
+            $"Reset your password: {app.BaseUrl.TrimEnd('/')}/#reset={secret}", ct);
     }
 
     private async Task<User> ConsumeTokenAsync(string secret, UserTokenPurpose purpose, CancellationToken ct)

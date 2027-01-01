@@ -36,5 +36,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
+// Unknown addresses get a friendly 404 page; unknown API routes stay empty.
+app.MapFallback(async context =>
+{
+    context.Response.StatusCode = StatusCodes.Status404NotFound;
+    if (context.Request.Path.StartsWithSegments("/api")) return;
+    context.Response.ContentType = "text/html; charset=utf-8";
+    await context.Response.SendFileAsync(Path.Combine(app.Environment.WebRootPath, "404.html"));
+});
 
 app.Run();

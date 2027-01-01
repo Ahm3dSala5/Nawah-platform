@@ -16,6 +16,9 @@ expect() { # status method path [curl args...]
 json=(-H 'Content-Type: application/json')
 
 expect 200 GET ""
+expect 404 GET no-such-page
+grep -q "does not exist" body.json || { echo "404 page missing"; exit 1; }
+expect 404 GET api/no-such-route
 expect 200 GET api/config
 expect 200 GET api/universities
 [[ $(jq length body.json) -gt 100 ]] || { echo "universities missing"; exit 1; }
@@ -27,11 +30,19 @@ expect 400 POST api/auth/register "${json[@]}" -d '{"fullName":"","email":"bad",
 expect 202 POST api/auth/register "${json[@]}" -d "$account"
 expect 409 POST api/auth/register "${json[@]}" -d "$account"
 
-token=
-for _ in $(seq 15); do token=$(grep -o 'verify=[A-F0-9]\{64\}' "$log" | head -1 | cut -d= -f2 || true); [[ -n $token ]] && break; sleep 1; done
-[[ -n $token ]] || { echo "no verification link in the log"; exit 1; }
-expect 204 POST api/auth/verify-email "${json[@]}" -d "{\"token\":\"$token\"}"
-expect 200 POST api/auth/login "${json[@]}" -d '{"email":"smoke@example.com","password":"Passw0rd!123"}'
+login='{"email":"smoke@example.com","password":"Passw0rd!123"}'
+expect 403 POST api/auth/login "${json[@]}" -d "$login"
+code=
+for _ in $(seq 15); do code=$(grep -o 'verification code: [0-9]\{6\}' "$log" | tail -1 | grep -o '[0-9]\{6\}' || true); [[ -n $code ]] && break; sleep 1; done
+[[ -n $code ]] || { echo "no verification code in the log"; exit 1; }
+wrong=$([[ $code == 000000 ]] && echo 111111 || echo 000000)
+verify() { echo "{\"email\":\"smoke@example.com\",\"code\":\"$1\"}"; }
+expect 202 POST api/auth/resend-verification "${json[@]}" -d '{"email":"smoke@example.com"}'
+expect 400 POST api/auth/verify-email "${json[@]}" -d "$(verify "$wrong")"
+expect 200 POST api/auth/verify-email "${json[@]}" -d "$(verify "$code")"
+[[ $(jq -r .accessToken body.json) != null ]] || { echo "verification did not sign in"; exit 1; }
+expect 400 POST api/auth/verify-email "${json[@]}" -d "$(verify "$code")"
+expect 200 POST api/auth/login "${json[@]}" -d "$login"
 auth=(-H "Authorization: Bearer $(jq -r .accessToken body.json)")
 
 for path in me me/profile me/export subscription folders lectures exams flashcards notes plan?from=2027-01-01\&to=2027-02-01 \

@@ -24,6 +24,7 @@ jobs:
           ASPNETCORE_ENVIRONMENT: Development
           ConnectionStrings__Default: Server=localhost;Database=FinalQ;User Id=sa;Password=Ci-only-Passw0rd;TrustServerCertificate=True
           Jwt__Key: ci-only-signing-key-not-a-secret-0123456789
+          Smtp__Host: "" # never send real email from CI; the code is read from the log
         run: |
           dotnet run --project FinalQ.API --no-build --no-launch-profile --urls http://localhost:5080 > api.log 2>&1 &
           bash .github/smoke.sh api.log || { tail -100 api.log; exit 1; }

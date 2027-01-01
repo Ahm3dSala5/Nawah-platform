@@ -24,6 +24,8 @@ public class TokenService(IConfiguration config) : ITokenService
 
     public string CreateSecret() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
+    public string CreateCode() => RandomNumberGenerator.GetInt32(1_000_000).ToString("D6");
+
     public string HashSecret(string secret) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(secret)));
 }
