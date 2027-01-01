@@ -14,10 +14,15 @@ expect() { # status method path [curl args...]
   echo "ok $method $path $got"
 }
 json=(-H 'Content-Type: application/json')
-account='{"fullName":"Smoke Test","email":"smoke@example.com","password":"Passw0rd!123"}'
 
 expect 200 GET ""
 expect 200 GET api/config
+expect 200 GET api/universities
+[[ $(jq length body.json) -gt 100 ]] || { echo "universities missing"; exit 1; }
+university=$(jq -r '.[0].id' body.json)
+expect 200 GET "api/universities/$university/faculties"
+faculty=$(jq -r '.[0].id' body.json)
+account="{\"fullName\":\"Smoke Test\",\"email\":\"smoke@example.com\",\"password\":\"Passw0rd!123\",\"universityId\":\"$university\",\"facultyId\":\"$faculty\"}"
 expect 400 POST api/auth/register "${json[@]}" -d '{"fullName":"","email":"bad","password":"1"}'
 expect 202 POST api/auth/register "${json[@]}" -d "$account"
 expect 409 POST api/auth/register "${json[@]}" -d "$account"

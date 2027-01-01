@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinalQ — Academic Learning & Study Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (LTR) + Cairo (RTL Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast / Message Container (Never use alert()) -->
+  <div id="toast-container" class="fixed bottom-5 end-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- =========================================================
+       PUBLIC LANDING PAGE (STRICT AUTH GATE)
+       ========================================================= -->
+  <div id="landing-page" class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <!-- Sticky Top Navbar -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="#lp-hero" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-ai flex items-center justify-center text-white shadow-md">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <span class="font-extrabold text-lg tracking-tight">Final<span class="text-brand dark:text-ai">Q</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <a href="#lp-features" class="hover:text-brand dark:hover:text-ai transition" data-i18n="lpNavFeatures">Features</a>
+          <a href="#lp-how" class="hover:text-brand dark:hover:text-ai transition" data-i18n="lpNavHow">How It Works</a>
+          <a href="#lp-pricing" class="hover:text-brand dark:hover:text-ai transition" data-i18n="lpNavPricing">Pricing</a>
+          <a href="#lp-faq" class="hover:text-brand dark:hover:text-ai transition" data-i18n="lpNavFaq">FAQ</a>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-brand text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-globe text-brand dark:text-ai"></i>
+            <span class="lang-label-sync">العربية</span>
+          </button>
+          <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-brand flex items-center justify-center text-slate-600 dark:text-slate-300 transition" title="Toggle theme">
+            <i class="theme-icon-sync fa-solid fa-moon text-sm"></i>
+          </button>
+          <button type="button" onclick="openAuthOverlay('login')" class="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-brand text-xs sm:text-sm font-bold transition" data-i18n="login">Login</button>
+          <button type="button" onclick="openAuthOverlay('register')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold shadow-md shadow-brand/20 transition" data-i18n="lpGetStarted">Get Started</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="lp-hero" class="relative overflow-hidden py-16 sm:py-24 px-4 sm:px-6">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6 animate-fade">
+          <span class="inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-brand/10 text-brand dark:text-ai border border-brand/20">
+            <i class="fa-solid fa-sparkles"></i>
+            <span data-i18n="lpHeroBadge">Built for Egyptian & University Students</span>
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight" data-i18n="lpHeroTitle">
+            Turn Any University Lecture Into an Interactive AI Study Experience
+          </h1>
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="lpHeroSub">
+            Upload your PPTX, PDF, or DOCX lecture slides. FinalQ explains every slide in Arabic or English, highlights key exam concepts, generates grounded questions, and tracks your weak areas.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button type="button" onclick="openAuthOverlay('register')" class="px-6 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand/25 flex items-center gap-2 transition">
+              <i class="fa-solid fa-rocket"></i>
+              <span data-i18n="lpCtaStart">Start Now — Register Free</span>
+            </button>
+            <button type="button" onclick="openAuthOverlay('login')" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-brand font-bold text-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-right-to-bracket text-brand dark:text-ai"></i>
+              <span data-i18n="login">Login</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-5 pt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> <span data-i18n="lpTrust1">PPTX, PDF & DOCX</span></span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> <span data-i18n="lpTrust2">Arabic & English Explanations</span></span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> <span data-i18n="lpTrust3">400 EGP / month plan</span></span>
+          </div>
+        </div>
+
+        <!-- Visual Workflow Mockup Preview Card -->
+        <div class="lg:col-span-6 animate-fade">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                <span class="ms-2 text-xs font-bold text-slate-500">FinalQ · Lecture Studio</span>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Slide 4 / 6</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                <div class="font-bold text-brand dark:text-ai"><i class="fa-solid fa-file-powerpoint"></i> 1. Original Slide</div>
+                <p class="text-slate-600 dark:text-slate-300"><strong>BST Deletion (2 Children):</strong> Replace node with its <span class="hl-ai-exam">Inorder Successor</span>.</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-ai-soft dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900 space-y-2">
+                <div class="font-bold text-brand dark:text-ai"><i class="fa-solid fa-sparkles"></i> 2. AI Explanation</div>
+                <p class="text-slate-600 dark:text-slate-300">To keep the tree sorted, promote the smallest value from the right subtree.</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900 space-y-2">
+                <div class="font-bold text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-circle-question"></i> 3. Grounded Question</div>
+                <p class="text-slate-600 dark:text-slate-300">MCQ · Hard · Source: Slide 4 — Which node replaces a 2-child node?</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900 space-y-2">
+                <div class="font-bold text-amber-700 dark:text-amber-400"><i class="fa-solid fa-chart-pie"></i> 4. Exam Report</div>
+                <p class="text-slate-600 dark:text-slate-300">Detailed feedback for every option + automatic weak concepts list.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Overview Section -->
+    <section id="lp-features" class="py-16 sm:py-20 px-4 sm:px-6 bg-white dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand dark:text-ai" data-i18n="lpFeatTag">Platform Capabilities</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight" data-i18n="lpFeatTitle">Everything You Need to Master Your Lectures</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400" data-i18n="lpFeatSub">Built around your actual uploaded university slides — not generic courses.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-brand/10 text-brand dark:text-ai flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h3 class="font-bold text-sm" data-i18n="lpF1T">Slide-by-Slide AI Explanations</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF1D">Simplified and detailed explanations with examples for every single slide in Arabic or English.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-highlighter"></i></div>
+            <h3 class="font-bold text-sm" data-i18n="lpF2T">Smart AI vs. Student Highlights</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF2D">Automatically distinguishes definitions, formulas, and exam points from your own highlights.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-circle-question"></i></div>
+            <h3 class="font-bold text-sm" data-i18n="lpF3T">Grounded Question Generation</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF3D">MCQ, True/False, Short Answer, and Essay questions linked directly to their source slide.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i class="fa-solid fa-check-double"></i></div>
+            <h3 class="font-bold text-sm" data-i18n="lpF4T">Per-Option Answer Evaluation</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF4D">Understand why the correct answer is right, why each wrong option is wrong, and semantic short-answer grading.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center"><i class="fa-solid fa-clipboard-check"></i></div>
+            <h3 class="font-bold text-sm" data-i18n="lpF5T">Practice & Exam Modes</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF5D">Practice with instant feedback or simulate timed exams with a detailed final performance report.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></div>
+            <h3 class="font-bold text-sm" data-i18n="lpF6T">Weak Concepts & Revision</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF6D">AI automatically identifies concepts you miss and sends you straight back to the relevant slide.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center"><i class="fa-solid fa-building-columns"></i></div>
+            <h3 class="font-bold text-sm" data-i18n="lpF7T">Egyptian University Ready</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF7D">Tailored onboarding for Cairo, Ain Shams, Alexandria, Mansoura, AUC, GUC, and more.</p>
+          </div>
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center"><i class="fa-solid fa-language"></i></div>
+            <h3 class="font-bold text-sm" data-i18n="lpF8T">Full Bilingual AR / EN</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="lpF8D">Seamless Arabic RTL and English LTR interface and AI explanations with one click.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="lp-how" class="py-16 sm:py-20 px-4 sm:px-6">
+      <div class="max-w-7xl mx-auto space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand dark:text-ai" data-i18n="lpHowTag">Simple Workflow</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight" data-i18n="lpHowTitle">From Lecture File to Exam Mastery in 4 Steps</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="w-9 h-9 rounded-full bg-brand text-white font-extrabold flex items-center justify-center text-sm">1</div>
+            <h3 class="font-bold text-base" data-i18n="lpS1T">Upload Lecture</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="lpS1D">Upload PPTX, PDF, or DOCX files organized in folders.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="w-9 h-9 rounded-full bg-brand text-white font-extrabold flex items-center justify-center text-sm">2</div>
+            <h3 class="font-bold text-base" data-i18n="lpS2T">AI Slide Analysis</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="lpS2D">AI extracts every slide, definition, formula, and preserves exact page references.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="w-9 h-9 rounded-full bg-brand text-white font-extrabold flex items-center justify-center text-sm">3</div>
+            <h3 class="font-bold text-base" data-i18n="lpS3T">Understand & Practice</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="lpS3D">Read bilingual explanations, review highlights, and answer grounded questions.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="w-9 h-9 rounded-full bg-brand text-white font-extrabold flex items-center justify-center text-sm">4</div>
+            <h3 class="font-bold text-base" data-i18n="lpS4T">Master Weak Concepts</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="lpS4D">Get detailed exam reports and focus your revision on what you actually missed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing & Monthly Subscription Section (400 EGP/month) -->
+    <section id="lp-pricing" class="py-16 sm:py-20 px-4 sm:px-6 bg-white dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800">
+      <div class="max-w-5xl mx-auto space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand dark:text-ai" data-i18n="lpPriceTag">Transparent Student Pricing</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight" data-i18n="lpPriceTitle">One Simple Monthly Subscription</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400" data-i18n="lpPriceSub">Full access to every AI study tool with clear, fair monthly usage limits.</p>
+        </div>
+
+        <div class="rounded-3xl border-2 border-brand bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+          <div class="bg-gradient-to-r from-brand to-ai text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20" data-i18n="lpPlanBadge">Monthly Student Plan</span>
+              <h3 class="text-2xl font-extrabold" data-i18n="lpPlanName">FinalQ Pro</h3>
+            </div>
+            <div class="text-start sm:text-end">
+              <div class="text-4xl sm:text-5xl font-extrabold"><span data-price>400</span> <span class="text-lg font-bold opacity-90" data-i18n="lpCurrency">EGP</span></div>
+              <div class="text-xs text-indigo-100" data-i18n="lpPerMonth">per month · no auto-renewal</div>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Included Features -->
+            <div class="space-y-3">
+              <h4 class="font-bold text-sm uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                <i class="fa-solid fa-circle-check"></i> <span data-i18n="lpIncludedTitle">Included Features</span>
+              </h4>
+              <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc1">Slide-by-Slide AI Explanations (Arabic & English)</span></li>
+                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc2">Smart AI vs. Student Highlighting</span></li>
+                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc3">Question Generation & Semantic Answer Evaluation</span></li>
+                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc4">Practice & Timed Exam Modes with Detailed Reports</span></li>
+                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc5">Weak Concepts Tracking & Personalized Revision</span></li>
+                <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> <span data-i18n="lpInc6">AI Assistant Chat, Flashcards, Notes, Planner, Analytics & Groups</span></li>
+              </ul>
+            </div>
+
+            <!-- Plan Limits -->
+            <div class="space-y-3">
+              <h4 class="font-bold text-sm uppercase tracking-wider text-brand dark:text-ai flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high"></i> <span data-i18n="lpLimitsTitle">Monthly Plan Limits</span>
+              </h4>
+              <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                  <span data-i18n="lpLim1">Uploaded lectures / month</span>
+                  <span id="lim-lectures" class="font-bold text-brand dark:text-ai">30</span>
+                </li>
+                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                  <span data-i18n="lpLim2">Max slides / pages per file</span>
+                  <span id="lim-slides" class="font-bold text-brand dark:text-ai">60</span>
+                </li>
+                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                  <span data-i18n="lpLim3">AI-generated questions / month</span>
+                  <span id="lim-questions" class="font-bold text-brand dark:text-ai">500</span>
+                </li>
+                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                  <span data-i18n="lpLim4">AI Assistant messages / day</span>
+                  <span id="lim-messages" class="font-bold text-brand dark:text-ai">200</span>
+                </li>
+                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                  <span data-i18n="lpLim5">Personal library storage</span>
+                  <span id="lim-storage" class="font-bold text-brand dark:text-ai">2 GB</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="px-6 sm:px-8 pb-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100 dark:border-slate-800 pt-6">
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="free-note">You can create a free account first and upgrade anytime.</p>
+            <button type="button" onclick="openAuthOverlay('register')" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand/25 transition" data-i18n="lpSubscribeBtn">Subscribe & Register</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion Section -->
+    <section id="lp-faq" class="py-16 sm:py-20 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto space-y-8">
+        <div class="text-center space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand dark:text-ai" data-i18n="lpFaqTag">FAQ</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-i18n="lpFaqTitle">Frequently Asked Questions</h2>
+        </div>
+        <div class="space-y-3">
+          <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+            <summary class="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-3">
+              <span data-i18n="lpQ1">What file formats can I upload?</span>
+              <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
+            </summary>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed" data-i18n="lpA1">You can upload PowerPoint presentations (PPTX), PDF lecture slides, Word documents (DOCX), and plain text academic notes.</p>
+          </details>
+          <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+            <summary class="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-3">
+              <span data-i18n="lpQ2">Does it support Arabic and English explanations?</span>
+              <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
+            </summary>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed" data-i18n="lpA2">Yes! You can switch the entire interface between English (LTR) and Arabic (RTL) and choose your preferred AI explanation language.</p>
+          </details>
+          <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+            <summary class="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-3">
+              <span data-i18n="lpQ3">How does the 400 EGP monthly subscription work?</span>
+              <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
+            </summary>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed" data-i18n="lpA3">For 400 EGP/month you get full access to every AI feature, up to 30 lectures/month (60 slides each), 500 AI questions/month, 200 AI chat messages/day, and 2 GB storage. Nothing renews automatically.</p>
+          </details>
+          <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+            <summary class="font-bold text-sm cursor-pointer list-none flex items-center justify-between gap-3">
+              <span data-i18n="lpQ4">Is it tailored for Egyptian universities?</span>
+              <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition"></i>
+            </summary>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed" data-i18n="lpA4">Yes, during onboarding you can select Cairo University, Ain Shams, Alexandria, Mansoura, AUC, GUC, and organize materials by faculty and department.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="px-4 sm:px-6 pb-16">
+      <div class="max-w-5xl mx-auto rounded-3xl bg-gradient-to-br from-brand to-ai text-white p-8 sm:p-12 text-center space-y-5 shadow-xl">
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight" data-i18n="lpFinalTitle">Ready to Study Smarter This Semester?</h2>
+        <p class="text-sm sm:text-base text-indigo-100 max-w-xl mx-auto" data-i18n="lpFinalSub">Create your account now and turn your next university lecture into an interactive AI study studio.</p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button type="button" onclick="openAuthOverlay('register')" class="px-7 py-3 rounded-xl bg-white text-brand font-bold text-sm hover:bg-indigo-50 shadow-md transition" data-i18n="lpCtaStart">Start Now — Register Free</button>
+          <button type="button" onclick="openAuthOverlay('login')" class="px-7 py-3 rounded-xl bg-white/15 border border-white/30 text-white font-bold text-sm hover:bg-white/25 transition" data-i18n="login">Login</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8 px-4 sm:px-6 mt-auto">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200">
+          <i class="fa-solid fa-graduation-cap text-brand dark:text-ai"></i> FinalQ
+        </div>
+        <div class="flex items-center gap-5">
+          <a href="#lp-features" class="hover:text-brand" data-i18n="lpNavFeatures">Features</a>
+          <a href="#lp-pricing" class="hover:text-brand" data-i18n="lpNavPricing">Pricing</a>
+          <a href="#lp-faq" class="hover:text-brand" data-i18n="lpNavFaq">FAQ</a>
+        </div>
+        <div>© 2027 FinalQ. All rights reserved.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       AUTHENTICATION & ACADEMIC ONBOARDING OVERLAY
+       ========================================================= -->
+  <div id="auth-overlay" class="fixed inset-0 z-40 hidden bg-gradient-to-br from-slate-100 via-indigo-50/60 to-slate-100 dark:from-slate-950 dark:via-indigo-950/30 dark:to-slate-950 flex flex-col items-center justify-center p-4 overflow-y-auto">
+    <!-- Auth Screen Top Header (Back to Home + Language & Theme Toggles) -->
+    <div class="w-full max-w-xl flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="backToLanding()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-arrow-left text-brand dark:text-ai"></i>
+          <span data-i18n="backHome">Back to Home</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-globe text-brand dark:text-ai"></i>
+          <span class="lang-label-sync">العربية</span>
+        </button>
+        <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand flex items-center justify-center text-slate-600 dark:text-slate-300 shadow-sm transition" title="Toggle theme">
+          <i class="theme-icon-sync fa-solid fa-moon text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-xl p-6 sm:p-8 animate-fade relative">
+      <!-- Logo -->
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-ai flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold tracking-tight">Final<span class="text-brand dark:text-ai">Q</span></h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="authSubtitle">University AI-Powered Learning Studio</p>
+        </div>
+      </div>
+
+<div id="auth-tabs" class="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-6 text-sm font-medium">
+<button type="button" onclick="switchAuthMode('login')" id="tab-login" class="flex-1 py-2 rounded-lg" data-i18n="login">Login</button>
+<button type="button" onclick="switchAuthMode('register')" id="tab-register" class="flex-1 py-2 rounded-lg" data-i18n="register">Register</button></div>
+<div id="auth-message" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold" role="alert"></div>
+<form id="form-login" onsubmit="submitLogin(event)" class="space-y-4">
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="email">University Email</label><input type="email" id="login-email" autocomplete="username" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"></div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="password">Password</label><div class="relative"><input type="password" id="login-pass" autocomplete="current-password" required  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><button type="button" onclick="togglePass('login-pass')" class="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button></div></div>
+<div class="flex items-center justify-between text-xs">
+<label class="flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-400"><input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-brand"><span data-i18n="rememberMe">Remember me</span></label>
+<button type="button" onclick="switchAuthMode('forgot')" class="text-brand dark:text-ai font-semibold hover:underline" data-i18n="forgotPass">Forgot password?</button></div>
+<button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 transition disabled:opacity-50" data-i18n="loginBtn">Sign In to Workspace</button>
+<button type="button" id="resend-btn" onclick="resendVerification()" class="hidden w-full text-xs font-bold text-brand dark:text-ai hover:underline"></button>
+</form>
+<form id="form-register" onsubmit="submitRegister(event)" class="space-y-3.5 hidden">
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="fullName">Full Name</label><input type="text" id="reg-name" autocomplete="name" required minlength="2" maxlength="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"></div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="email">University Email</label><input type="email" id="reg-email" autocomplete="username" required placeholder="name@university.edu.eg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="password">Password</label><div class="relative"><input type="password" id="reg-pass" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><button type="button" onclick="togglePass('reg-pass')" class="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button></div></div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="confirmPassword">Confirm Password</label><div class="relative"><input type="password" id="reg-pass2" autocomplete="new-password" required  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><button type="button" onclick="togglePass('reg-pass2')" class="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button></div></div>
+</div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="university">University</label><div id="reg-uni"></div></div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="faculty">Faculty</label><div id="reg-faculty"></div></div>
+<button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 transition disabled:opacity-50" data-i18n="createAccount">Create Account &amp; Personalize</button>
+</form>
+<div id="google-button" class="hidden mt-4 flex justify-center"></div>
+<form id="form-forgot" onsubmit="submitForgot(event)" class="space-y-4 hidden">
+<p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="forgotDesc">Enter your registered email address and we will send you a secure password-reset link.</p>
+<input type="email" id="forgot-email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm">
+<button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 transition disabled:opacity-50" data-i18n="sendReset">Send Reset Link</button>
+<button type="button" onclick="switchAuthMode('login')" class="w-full text-xs font-semibold text-slate-500 hover:text-brand" data-i18n="backToLogin">Back to Login</button>
+</form>
+<form id="form-reset" onsubmit="submitReset(event)" class="space-y-4 hidden">
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="password">New password</label><div class="relative"><input type="password" id="reset-pass" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><button type="button" onclick="togglePass('reset-pass')" class="absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600"><i class="fa-regular fa-eye"></i></button></div></div>
+<button type="submit" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 transition disabled:opacity-50">Reset password / تغيير كلمة المرور</button>
+</form>
+<form id="form-onboarding" onsubmit="submitOnboarding(event)" class="space-y-3.5 hidden">
+<p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="onboardDesc">Personalize your academic environment. You can skip and update this later.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="university">University</label><div id="onb-uni"></div></div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="faculty">Faculty</label><div id="onb-faculty"></div></div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="year">Academic Year</label><select id="onb-year" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><option value="">—</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="dept">Department / Major</label><input type="text" id="onb-program" maxlength="200" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"></div>
+<div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" data-i18n="explainLang">Preferred AI Explanation Language</label><select id="onb-lang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand/30 outline-none text-sm"><option value="mixed">English + العربية</option><option value="en">English</option><option value="ar">العربية</option></select></div>
+</div>
+<div class="flex items-center gap-3 pt-2">
+<button type="button" onclick="skipOnboarding()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium" data-i18n="skip">Skip for now</button>
+<button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm" data-i18n="saveStart">Save &amp; Start Studying</button>
+</div></form>
+</div>
+</div>
+
+  <div id="app-shell" class="hidden flex flex-1 min-h-screen">
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-20 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 start-0 h-screen w-64 bg-white dark:bg-slate-900 border-e border-slate-200 dark:border-slate-800 flex flex-col z-30 transition-transform duration-200 -translate-x-full lg:translate-x-0 rtl:translate-x-full lg:rtl:translate-x-0">
+      <!-- Brand -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigate('dashboard')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-ai flex items-center justify-center text-white shadow-sm">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="font-extrabold text-base tracking-tight">Final<span class="text-brand dark:text-ai">Q</span></div>
+            <div class="text-[10px] font-medium text-slate-400 uppercase tracking-wider" data-i18n="brandTag">Lecture Studio</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Primary Action -->
+      <div class="p-4 shrink-0">
+        <button onclick="navigate('upload')" class="w-full py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-semibold text-sm shadow-md shadow-brand/20 flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span data-i18n="uploadLecture">Upload Lecture</span>
+        </button>
+      </div>
+
+      <!-- Nav Links (NOT a course-based LMS!) -->
+      <nav class="flex-1 overflow-y-auto px-3 space-y-1 text-sm font-medium pb-4">
+        <div class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400" data-i18n="navCore">Core Workflow</div>
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-house w-5 text-center"></i> <span data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button onclick="navigate('studio')" data-nav="studio" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i> <span data-i18n="navStudio">Lecture Studio</span>
+          <span class="ms-auto text-[10px] px-1.5 py-0.5 rounded-md bg-brand/10 text-brand dark:text-ai font-bold">AI</span>
+        </button>
+        <button onclick="navigate('practice')" data-nav="practice" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-clipboard-check w-5 text-center"></i> <span data-i18n="navPractice">Practice & Exam</span>
+        </button>
+        <button onclick="navigate('revision')" data-nav="revision" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-bullseye w-5 text-center"></i> <span data-i18n="navRevision">Weak Concepts</span>
+          <span id="weak-badge" class="ms-auto text-[10px] px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300 font-bold"></span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400" data-i18n="navModules">Study Modules</div>
+        <button onclick="navigate('library')" data-nav="library" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-folder-open w-5 text-center"></i> <span data-i18n="navLibrary">My Library</span>
+        </button>
+        <button onclick="navigate('assistant')" data-nav="assistant" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-robot w-5 text-center"></i> <span data-i18n="navAssistant">AI Assistant</span>
+        </button>
+        <button onclick="navigate('flashcards')" data-nav="flashcards" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-layer-group w-5 text-center"></i> <span data-i18n="navFlashcards">Flashcards</span>
+        </button>
+        <button onclick="navigate('notes')" data-nav="notes" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-note-sticky w-5 text-center"></i> <span data-i18n="navNotes">Notes</span>
+        </button>
+        <button onclick="navigate('planner')" data-nav="planner" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-calendar-days w-5 text-center"></i> <span data-i18n="navPlanner">Study Planner</span>
+        </button>
+        <button onclick="navigate('analytics')" data-nav="analytics" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-chart-line w-5 text-center"></i> <span data-i18n="navAnalytics">Analytics</span>
+        </button>
+        <button onclick="navigate('groups')" data-nav="groups" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+          <i class="fa-solid fa-users w-5 text-center"></i> <span data-i18n="navGroups">Study Groups</span>
+        </button>
+      </nav>
+
+      <!-- User Profile Footer -->
+      <div class="p-3 border-t border-slate-100 dark:border-slate-800 shrink-0 space-y-2">
+        <button onclick="navigate('account')" class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition text-start">
+          <div class="w-9 h-9 rounded-full bg-brand/15 text-brand dark:text-ai font-bold flex items-center justify-center text-sm" id="user-initials"></div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold truncate" id="user-name"></div>
+            <div id="sidebar-uni" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></div>
+          </div>
+          <i class="fa-solid fa-gear text-slate-400 text-xs"></i>
+        </button>
+        <button onclick="signOut()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-bold transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span data-i18n="signOut">Sign Out</span>
+        </button>
+      </div>
+    </aside>
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold tracking-tight truncate">Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Language Toggle (EN LTR / AR RTL) -->
+          <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-brand text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-globe text-brand dark:text-ai"></i>
+            <span id="lang-label">العربية</span>
+          </button>
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-brand flex items-center justify-center text-slate-600 dark:text-slate-300 transition" title="Toggle theme">
+            <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+          </button>
+          <!-- Auth / Onboarding Quick Switcher -->
+          <button onclick="signOut()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-semibold transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span data-i18n="signOut">Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+<main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto"></main>
+</div>
+</div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/picker.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/library.js"></script>
+  <script src="js/views/studio.js"></script>
+  <script src="js/views/exams.js"></script>
+  <script src="js/views/study.js"></script>
+  <script src="js/views/account.js"></script>
+  <script>boot();</script>
+</body>
+</html>
