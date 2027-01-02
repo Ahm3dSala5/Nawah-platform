@@ -42,6 +42,9 @@ function refreshSession(staleToken) {
 async function toError(res) {
   let p = {};
   try { p = await res.json(); } catch { /* no body */ }
+  // Server failures are not explained to the student; the details stay in the server log.
+  if (res.status >= 500) return new ApiError(res.status, p.title,
+    L('Something went wrong on our side. Try again in a moment.', 'حصلت مشكلة عندنا. حاول تاني بعد شوية.'));
   const message = p.detail || Object.values(p.errors || {}).flat()[0] ||
     (res.status === 429 ? 'Too many requests. Try again shortly.' : `Request failed (${res.status}).`);
   return new ApiError(res.status, p.title, message);
@@ -53,9 +56,14 @@ async function request(path, { method = 'GET', body } = {}, retried = false) {
   if (auth) headers.Authorization = `Bearer ${auth.accessToken}`;
   const isForm = body instanceof FormData;
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
-  const res = await fetch('/api/' + path, {
-    method, headers, body: body === undefined || isForm ? body : JSON.stringify(body)
-  });
+  let res;
+  try {
+    res = await fetch('/api/' + path, {
+      method, headers, body: body === undefined || isForm ? body : JSON.stringify(body)
+    });
+  } catch {
+    throw new ApiError(0, 'network', L('Cannot reach the server. Check your connection and try again.', 'مش قادرين نوصل للسيرفر. اتأكد من النت وحاول تاني.'));
+  }
   if (res.status === 401 && auth && !retried) {
     if (await refreshSession(auth.accessToken)) return request(path, { method, body }, true);
     if (!session.read()) sessionExpired();

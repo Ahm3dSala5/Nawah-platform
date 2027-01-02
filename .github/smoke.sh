@@ -16,6 +16,7 @@ expect() { # status method path [curl args...]
 json=(-H 'Content-Type: application/json')
 
 expect 200 GET ""
+curl -sI "$base/js/app.js" | grep -qi "cache-control: no-cache" || { echo "static files can go stale"; exit 1; }
 expect 404 GET no-such-page
 grep -q "does not exist" body.json || { echo "404 page missing"; exit 1; }
 expect 404 GET api/no-such-route

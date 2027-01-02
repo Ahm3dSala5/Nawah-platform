@@ -459,3 +459,5 @@ Object.assign(i18n.ar, {
  "pSideTitle": "محاضراتك مشروحة ومتحولة لتدريب",
  "pSideSub": "شرح شريحة بشريحة، أسئلة مربوطة، وتدريب على الامتحان."
 });
+Object.assign(i18n.en, { grpStudy: 'Study', grpPractice: 'Practise and review', grpOrganise: 'Organise', grpProgress: 'Progress and account', aCloseMenu: 'Close menu', aOpenMenu: 'Open menu', aTheme: 'Switch light or dark mode' });
+Object.assign(i18n.ar, { grpStudy: 'المذاكرة', grpPractice: 'تدريب ومراجعة', grpOrganise: 'التنظيم', grpProgress: 'التقدم والحساب', aCloseMenu: 'اقفل القائمة', aOpenMenu: 'افتح القائمة', aTheme: 'تبديل الوضع الفاتح والداكن' });
