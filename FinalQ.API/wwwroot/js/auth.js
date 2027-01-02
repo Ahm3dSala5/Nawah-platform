@@ -9,7 +9,7 @@ const AUTH_HEADINGS = {
   login: ['Welcome back', 'أهلاً بيك تاني', 'Log in to continue studying.', 'سجّل دخولك وكمّل مذاكرة.'],
   register: ['Create your account', 'اعمل حسابك', 'It takes two short steps.', 'خطوتين وخلاص.'],
   otp: ['Check your email', 'بص على إيميلك', 'One last step to confirm the address is yours.', 'خطوة أخيرة علشان نتأكد إن الإيميل بتاعك.'],
-  forgot: ['Forgot your password?', 'نسيت كلمة المرور؟', 'We will email you a link to set a new one.', 'هنبعتلك لينك تعمل بيه كلمة مرور جديدة.'],
+  forgot: ['Forgot your password?', 'نسيت كلمة المرور؟', '1. Enter your email. 2. Open the link we send you. 3. Choose a new password.', '١. اكتب إيميلك. ٢. افتح اللينك اللي هنبعتهولك. ٣. اختار كلمة مرور جديدة.'],
   reset: ['Set a new password', 'كلمة مرور جديدة', 'Use at least 8 characters.', 'على الأقل 8 حروف.'],
   onboarding: ['Tell us what you study', 'قولنا بتدرس إيه', 'You can skip this and change it later.', 'تقدر تتخطاها وتغيرها بعدين.']
 };
@@ -37,6 +37,8 @@ function authHeading() {
   const [title, titleAr, sub, subAr] = AUTH_HEADINGS[authMode];
   $('auth-title').textContent = L(title, titleAr);
   $('auth-sub').textContent = L(sub, subAr);
+  // Editing the profile from inside the app returns to the app, not to the landing page.
+  document.querySelector('.auth-top [data-i18n="backHome"]').textContent = $('app-shell').classList.contains('hidden') ? t('backHome') : L('Back', 'رجوع');
 }
 
 function switchAuthMode(mode) {

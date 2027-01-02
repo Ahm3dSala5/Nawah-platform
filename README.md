@@ -44,6 +44,15 @@ Open the address printed in the console. In Development the database is created 
 does not exist, and verification codes are written to the log while `Smtp:Host` is empty. With an
 existing database, apply changes with EF Core migrations.
 
+## Original file view
+The lecture studio shows uploads as their authors made them, page by page. PDFs and images work out of the box. Every other type (PowerPoint, Word, OpenDocument, RTF, text) is converted on the server with [LibreOffice](https://www.libreoffice.org/download/), so install it on the machine that runs the API:
+
+- Windows: install with the default path, nothing else to configure.
+- Linux: `apt install libreoffice-writer libreoffice-impress`, plus the fonts your lecturers use.
+- Any other location: set `Preview:LibreOfficePath` to the `soffice` executable.
+
+Without it, PPTX, DOCX and TXT are shown as text only, and PPT, DOC, ODT, ODP and RTF uploads fail. Converted files are cached beside the upload and removed with it.
+
 ## Configuration
 
 | Key | Purpose |

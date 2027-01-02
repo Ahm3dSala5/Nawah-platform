@@ -11,47 +11,105 @@ const L = (en, ar) => state.lang === 'ar' ? ar : en;
 const esc = v => String(v ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const CARD = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5';
-const INPUT = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-brand/30';
-const BTN = 'px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition disabled:opacity-50';
-const BTN2 = 'px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-brand text-xs font-semibold transition disabled:opacity-50';
-const MUTED = 'text-xs text-slate-500 dark:text-slate-400';
+const CARD = 'ds-card';
+const INPUT = 'ds-input';
+const BTN = 'ds-btn ds-btn-primary';
+const BTN2 = 'ds-btn ds-btn-secondary';
+const DANGER = 'ds-btn ds-btn-danger';
+const MUTED = 'ds-muted';
 
+const ic = (name, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const card = (inner, extra = '') => `<div class="${CARD} ${extra}">${inner}</div>`;
-const empty = text => `<div class="${CARD} text-center text-sm text-slate-500">${esc(text)}</div>`;
-const heading = (title, sub = '') => `<div><h2 class="text-xl font-extrabold tracking-tight">${esc(title)}</h2>${sub ? `<p class="${MUTED} mt-1">${esc(sub)}</p>` : ''}</div>`;
+// An empty state says what is missing and, when there is something to do about it, offers it.
+const emptyState = (icon, title, text = '', action = '') =>
+  `<div class="${CARD} ds-empty">${ic(icon)}<b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}${action}</div>`;
+const empty = text => emptyState('info', text);
+const uploadAction = () => `<button type="button" class="${BTN} mt-2" onclick="navigate('upload')">${ic('upload')}${L('Upload a lecture', 'ارفع محاضرة')}</button>`;
+const heading = (title, sub = '', actions = '') =>
+  `<div class="ds-page-head"><div><h2>${esc(title)}</h2>${sub ? `<p class="${MUTED} mt-1">${esc(sub)}</p>` : ''}</div>${actions}</div>`;
+const section = (icon, title, aside = '') => `<div class="ds-section-head"><h3>${ic(icon)}${esc(title)}</h3>${aside}</div>`;
+const badge = (text, tone = '', icon = '') => `<span class="ds-badge ${tone}">${icon ? ic(icon) : ''}${esc(text)}</span>`;
+const skeleton = () => `<div class="ds-loading" role="status"><span class="sr-only">${L('Loading', 'جاري التحميل')}</span><div class="ds-skeleton"></div><div class="ds-skeleton"></div><div class="ds-skeleton"></div></div>`;
 const options = (items, selected, label = i => i.name) => items.map(i =>
   `<option value="${esc(i.id)}" ${i.id === selected ? 'selected' : ''}>${esc(label(i))}</option>`).join('');
 const localName = i => state.lang === 'ar' ? i.nameAr : i.nameEn;
 const localDate = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const niceDate = value => new Date(value).toLocaleDateString(state.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const niceSize = bytes => bytes >= 2 ** 20 ? `${(bytes / 2 ** 20).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+// Lays out generated text as headings, lists and short paragraphs. Everything is escaped first.
+function formatText(text) {
+  const inline = line => esc(line).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const out = [];
+  let list = null;
+  const closeList = () => { if (list) out.push(`</${list}>`); list = null; };
+  for (const raw of String(text ?? '').split('\n')) {
+    const line = raw.trim();
+    const bullet = line.match(/^(?:[-*•])\s+(.*)/), numbered = line.match(/^\d+[.)]\s+(.*)/), title = line.match(/^#{1,4}\s+(.*)/);
+    if (!line) { closeList(); continue; }
+    if (bullet || numbered) {
+      const kind = bullet ? 'ul' : 'ol';
+      if (list !== kind) { closeList(); out.push(`<${kind} dir="auto">`); list = kind; }
+      out.push(`<li>${inline((bullet || numbered)[1])}</li>`);
+      continue;
+    }
+    closeList();
+    if (title) { out.push(`<h4 dir="auto">${inline(title[1])}</h4>`); continue; }
+    // A very long block is broken every few sentences so it stays readable.
+    const parts = line.length > 420 ? line.match(/[^.!?؟]+(?:[.!?؟]+(?=\s|$)|[.!?؟]*)/g) || [line] : [line];
+    let paragraph = '';
+    parts.forEach((part, i) => {
+      paragraph += part;
+      if (paragraph.length > 260 || i === parts.length - 1) { out.push(`<p dir="auto">${inline(paragraph.trim())}</p>`); paragraph = ''; }
+    });
+  }
+  closeList();
+  return out.join('');
+}
+
+// One dialog for every confirmation and short question. Resolves to null when dismissed.
+function ask({ title, body = '', confirmText, danger = false, input = null }) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'ds-dialog';
+  dialog.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2>${body ? `<p class="${MUTED} mt-2">${esc(body)}</p>` : ''}
+    ${input ? `<label class="ds-field mt-3">${esc(input.label)}<input class="${INPUT}" type="${input.type || 'text'}" required maxlength="${input.maxlength || 500}" autocomplete="${input.autocomplete || 'off'}" dir="auto"></label>` : ''}
+    <div class="ds-actions"><button class="${BTN2}" value="cancel" formnovalidate>${L('Cancel', 'إلغاء')}</button>
+    <button class="${danger ? DANGER : BTN}" value="ok">${esc(confirmText || L('Confirm', 'تأكيد'))}</button></div></form>`;
+  // The first button must not be the default: Enter in the field confirms.
+  dialog.querySelector('input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); if (e.target.value.trim()) dialog.close('ok'); }
+  });
+  document.body.appendChild(dialog);
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close('cancel'); });
+  dialog.showModal();
+  return new Promise(resolve => dialog.addEventListener('close', () => {
+    resolve(dialog.returnValue !== 'ok' ? null : input ? dialog.querySelector('input').value.trim() : true);
+    dialog.remove();
+  }, { once: true }));
+}
 
 function showToast(msg, type = 'info') {
-  const color = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-slate-800' }[type];
   const el = document.createElement('div');
-  el.className = `${color} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg animate-fade`;
-  el.textContent = msg;
+  el.className = `ds-toast ${type} animate-fade`;
+  el.innerHTML = `${ic({ success: 'done', error: 'alert', info: 'info' }[type])}<span>${esc(msg)}</span>`;
   $('toast-container').appendChild(el);
   setTimeout(() => el.remove(), 4500);
 }
 
 // Runs an action with its button disabled and reports failures.
 async function busy(button, action) {
-  if (button) button.disabled = true;
+  if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
   try { return await action(); }
   catch (e) {
     if (e.code === 'quota') { showToast(e.message, 'error'); navigate('account'); }
     else showToast(e.message, 'error');
   }
-  finally { if (button) button.disabled = false; }
+  finally { if (button) { button.disabled = false; button.removeAttribute('aria-busy'); } }
 }
 
 function applyTheme(dark, remember = false) {
   document.documentElement.classList.toggle('dark', dark);
   document.documentElement.classList.toggle('light', !dark);
-  document.querySelectorAll('.theme-icon-sync, #theme-icon').forEach(i => {
-    i.classList.toggle('fa-sun', dark);
-    i.classList.toggle('fa-moon', !dark);
-  });
   // Only an explicit choice is saved, so the site keeps following the device until then.
   if (remember) localStorage.setItem('finalq.theme', dark ? 'dark' : 'light');
 }

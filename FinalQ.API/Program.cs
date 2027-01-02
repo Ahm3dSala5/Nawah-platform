@@ -29,7 +29,11 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 // The web interface is served from wwwroot, so it shares the API's origin.
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// Browsers revalidate every file, so a new release never runs old scripts against a new page.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl = "no-cache"
+});
 app.UseRouting();
 app.UseCors();
 app.UseAuthentication();

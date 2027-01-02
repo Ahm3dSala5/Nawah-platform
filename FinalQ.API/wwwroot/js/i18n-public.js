@@ -164,7 +164,7 @@ Object.assign(i18n.en, {
  "q1": "How does the analysis work?",
  "a1": "The file is split into slides or pages, their content is read, and the AI writes the explanation for each one.",
  "q2": "Which file formats can I upload?",
- "a2": "PDF, PowerPoint (PPTX), Word (DOCX), plain text (TXT), PNG and JPG, up to 50 MB per file. A scanned PDF with no text layer may not be read.",
+ "a2": "PDF, PowerPoint (PPT, PPTX), Word (DOC, DOCX), OpenDocument (ODT, ODP), RTF, plain text (TXT), PNG and JPG, up to 50 MB per file. A scanned PDF with no text layer may not be read.",
  "q3": "How are questions generated?",
  "a3": "The AI writes them from the slides you choose, and each one stays linked to its source slide.",
  "q4": "Is the AI always accurate?",
@@ -394,7 +394,7 @@ Object.assign(i18n.ar, {
  "q1": "التحليل بيشتغل إزاي؟",
  "a1": "الملف بيتقسم لشرائح أو صفحات، ومحتواها بيتقري، والذكاء الاصطناعي بيكتب شرح لكل واحدة.",
  "q2": "إيه أنواع الملفات اللي أقدر أرفعها؟",
- "a2": "PDF وPowerPoint (PPTX) وWord (DOCX) ونص (TXT) وPNG وJPG، لحد 50 ميجا للملف. الـ PDF المتصور سكانر من غير نص ممكن ما يتقريش.",
+ "a2": "PDF وPowerPoint (PPT, PPTX) وWord (DOC, DOCX) وOpenDocument (ODT, ODP) وRTF ونص (TXT) وPNG وJPG، لحد 50 ميجا للملف. الـ PDF المتصور سكانر من غير نص ممكن ما يتقريش.",
  "q3": "الأسئلة بتتعمل إزاي؟",
  "a3": "الذكاء الاصطناعي بيكتبها من الشرائح اللي بتختارها، وكل سؤال بيفضل مربوط بشريحته.",
  "q4": "هل الذكاء الاصطناعي دايماً صح؟",
@@ -459,3 +459,5 @@ Object.assign(i18n.ar, {
  "pSideTitle": "محاضراتك مشروحة ومتحولة لتدريب",
  "pSideSub": "شرح شريحة بشريحة، أسئلة مربوطة، وتدريب على الامتحان."
 });
+Object.assign(i18n.en, { grpStudy: 'Study', grpPractice: 'Practise and review', grpOrganise: 'Organise', grpProgress: 'Progress and account', aCloseMenu: 'Close menu', aOpenMenu: 'Open menu', aTheme: 'Switch light or dark mode' });
+Object.assign(i18n.ar, { grpStudy: 'المذاكرة', grpPractice: 'تدريب ومراجعة', grpOrganise: 'التنظيم', grpProgress: 'التقدم والحساب', aCloseMenu: 'اقفل القائمة', aOpenMenu: 'افتح القائمة', aTheme: 'تبديل الوضع الفاتح والداكن' });

@@ -28,31 +28,47 @@ async function enterApp() {
 async function navigate(view) {
   if (!views[view]) view = 'dashboard';
   clearInterval(state.timer);
+  document.onkeydown = null;
   state.view = view;
   const id = ++state.renderId;
   $('page-title').textContent = t(TITLES[view]);
-  document.querySelectorAll('.nav-btn').forEach(b => {
-    const active = b.dataset.nav === view;
-    ['bg-brand/10', 'text-brand', 'dark:text-ai'].forEach(c => b.classList.toggle(c, active));
-    b.classList.toggle('text-slate-600', !active);
-    b.classList.toggle('dark:text-slate-300', !active);
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    if (b.dataset.nav === view) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
   toggleSidebar(false);
+  toggleAccountMenu(false);
+  document.querySelectorAll('dialog').forEach(d => d.close('cancel'));
   const main = $('main-content');
-  main.innerHTML = `<div class="text-center py-16 text-brand"><i class="fa-solid fa-circle-notch fa-spin text-2xl"></i></div>`;
+  main.innerHTML = skeleton();
+  window.scrollTo(0, 0);
   // Each view renders into its own element, so a slow one can never overwrite a newer page.
   const root = document.createElement('div');
-  root.className = 'space-y-5 animate-fade';
+  root.className = 'space-y-4 animate-fade';
   try { await views[view](root); }
-  catch (e) { root.innerHTML = empty(e.message); }
+  catch (e) {
+    root.innerHTML = emptyState('alert', L('This page could not be loaded', 'الصفحة دي ما اتحملتش'), e.message,
+      `<button type="button" class="${BTN} mt-2" onclick="navigate('${view}')">${L('Try again', 'حاول تاني')}</button>`);
+  }
   if (id === state.renderId) main.replaceChildren(root);
 }
 
 function toggleSidebar(open) {
-  $('sidebar').classList.toggle('-translate-x-full', !open);
-  $('sidebar').classList.toggle('rtl:translate-x-full', !open);
+  $('sidebar').classList.toggle('open', open);
   $('sidebar-backdrop').classList.toggle('hidden', !open);
+  $('open-sidebar').setAttribute('aria-expanded', String(open));
 }
+
+function toggleAccountMenu(open = $('account-menu').classList.contains('hidden')) {
+  $('account-menu').classList.toggle('hidden', !open);
+  $('account-button').setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) toggleAccountMenu(false); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('app-shell').classList.contains('hidden')) return;
+  toggleSidebar(false);
+  toggleAccountMenu(false);
+});
 
 async function signOut() {
   session.clear();

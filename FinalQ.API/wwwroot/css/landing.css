@@ -1,7 +1,7 @@
 /* FinalQ design tokens and the public (landing and sign-in) components. */
 :root {
-  --brand-rgb: 79 59 214;
-  --primary: #4F3BD6; --primary-hover: #402FB5; --navy: #121735; --mark: #FFD84D;
+  --brand-rgb: 75 63 208;
+  --primary: #4B3FD0; --primary-hover: #402FB5; --navy: #121735; --mark: #FFD84D;
   --bg: #F7F7FC; --bg2: #FFFFFF; --card: #FFFFFF; --elev: #F1F0FB;
   --text: #121735; --muted: #555C7A; --border: #E2E2EF;
   --ok: #0F7A52; --ok-bg: #E4F6EE; --bad: #B42338; --bad-bg: #FDEBEE; --tint: #ECEAFB;

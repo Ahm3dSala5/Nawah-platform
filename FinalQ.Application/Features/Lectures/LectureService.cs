@@ -7,7 +7,8 @@ using FinalQ.Domain.Enums;
 
 namespace FinalQ.Application.Lectures;
 
-public class LectureService(IUnitOfWork uow, IFileStorage storage, JobService jobs, UsageService usage)
+public class LectureService(IUnitOfWork uow, IFileStorage storage, JobService jobs, UsageService usage,
+    IDocumentConverter converter)
 {
     public const long MaxFileBytes = 50 * 1024 * 1024;
 
@@ -18,6 +19,11 @@ public class LectureService(IUnitOfWork uow, IFileStorage storage, JobService jo
         [".pptx"] = "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         [".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         [".txt"] = "text/plain",
+        [".doc"] = "application/msword",
+        [".ppt"] = "application/vnd.ms-powerpoint",
+        [".odt"] = "application/vnd.oasis.opendocument.text",
+        [".odp"] = "application/vnd.oasis.opendocument.presentation",
+        [".rtf"] = "application/rtf",
         [".png"] = "image/png",
         [".jpg"] = "image/jpeg",
         [".jpeg"] = "image/jpeg"
@@ -140,6 +146,18 @@ public class LectureService(IUnitOfWork uow, IFileStorage storage, JobService jo
     {
         var l = await uow.GetOwnedAsync<Lecture>(userId, id, ct);
         return new LectureFile(storage.OpenRead(l.StorageKey), l.ContentType, l.FileName);
+    }
+
+    // The lecture as its author made it: PDFs and images as they are, everything else rendered to PDF.
+    public async Task<LectureFile> PreviewAsync(Guid userId, Guid id, CancellationToken ct)
+    {
+        var l = await uow.GetOwnedAsync<Lecture>(userId, id, ct);
+        var extension = Path.GetExtension(l.StorageKey).ToLowerInvariant();
+        if (extension is ".pdf" or ".png" or ".jpg" or ".jpeg")
+            return new LectureFile(storage.OpenRead(l.StorageKey), l.ContentType, l.FileName);
+        if (await converter.ConvertAsync(l.StorageKey, "pdf", ct) is { } pdf)
+            return new LectureFile(pdf, "application/pdf", l.Title + ".pdf");
+        throw new AppException(404, "preview_unavailable", "This file cannot be shown in its original form.");
     }
 
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken ct)

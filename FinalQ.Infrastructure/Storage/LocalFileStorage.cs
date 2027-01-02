@@ -18,7 +18,25 @@ public class LocalFileStorage(IConfiguration config, IHostEnvironment env) : IFi
         return key;
     }
 
-    public Stream OpenRead(string key) => File.OpenRead(Path.Combine(_root, Path.GetFileName(key)));
+    // Written beside the target and then moved, so a half-written file is never read.
+    public async Task PutAsync(string key, Stream content, CancellationToken ct = default)
+    {
+        var partial = PathOf(key) + ".partial";
+        await using (var file = File.Create(partial))
+            await content.CopyToAsync(file, ct);
+        File.Move(partial, PathOf(key), overwrite: true);
+    }
 
-    public void Delete(string key) => File.Delete(Path.Combine(_root, Path.GetFileName(key)));
+    public bool Exists(string key) => File.Exists(PathOf(key));
+
+    public Stream OpenRead(string key) => File.OpenRead(PathOf(key));
+
+    public void Delete(string key)
+    {
+        File.Delete(PathOf(key));
+        foreach (var format in new[] { "pdf", "pptx", "txt" })
+            File.Delete(PathOf($"{key}.preview.{format}"));
+    }
+
+    private string PathOf(string key) => Path.Combine(_root, Path.GetFileName(key));
 }

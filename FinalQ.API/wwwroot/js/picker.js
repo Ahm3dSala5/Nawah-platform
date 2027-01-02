@@ -12,7 +12,7 @@ const TYPE_NAMES = {
 function createPicker(host, placeholder, onChange) {
   host.className = 'relative';
   host.innerHTML = `<input type="text" role="combobox" aria-expanded="false" autocomplete="off" class="${INPUT}">
-    <ul role="listbox" class="hidden absolute z-50 inset-x-0 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl text-sm"></ul>`;
+    <ul role="listbox" class="hidden ds-picker-list absolute z-50 inset-x-0 mt-1 max-h-56 overflow-y-auto shadow-xl text-sm"></ul>`;
   const [input, list] = host.children;
   let items = [], matches = [], selected = null, active = 0;
 
@@ -25,7 +25,7 @@ function createPicker(host, placeholder, onChange) {
     input.value = selected ? label(selected) : '';
   };
   const render = () => {
-    list.innerHTML = matches.map((m, i) => `<li role="option" data-i="${i}" class="px-3 py-2 cursor-pointer flex justify-between gap-2 ${i === active ? 'bg-brand/10 text-brand dark:text-ai' : ''}"><span>${esc(label(m))}</span><span class="${MUTED} shrink-0">${esc(note(m))}</span></li>`).join('')
+    list.innerHTML = matches.map((m, i) => `<li role="option" data-i="${i}" class="px-3 py-2 cursor-pointer flex justify-between gap-2 ${i === active ? 'bg-brand/10 text-brand' : ''}"><span>${esc(label(m))}</span><span class="${MUTED} shrink-0">${esc(note(m))}</span></li>`).join('')
       || `<li class="px-3 py-2 ${MUTED}">${L('No results', 'مفيش نتايج')}</li>`;
     list.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: 'nearest' });
   };

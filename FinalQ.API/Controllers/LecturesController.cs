@@ -44,6 +44,13 @@ public class LecturesController(LectureService lectures) : ControllerBase
         return File(file.Content, file.ContentType, file.FileName);
     }
 
+    [HttpGet("lectures/{id:guid}/preview")]
+    public async Task<IActionResult> Preview(Guid id, CancellationToken ct)
+    {
+        var file = await lectures.PreviewAsync(User.Id(), id, ct);
+        return File(file.Content, file.ContentType);
+    }
+
     [HttpGet("lectures/{id:guid}/slides")]
     public Task<List<SlideDto>> Slides(Guid id, CancellationToken ct, int page = 1, int pageSize = 20) =>
         lectures.SlidesAsync(User.Id(), id, page, pageSize, ct);
