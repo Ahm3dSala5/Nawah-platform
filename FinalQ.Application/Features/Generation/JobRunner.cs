@@ -4,12 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using FinalQ.Application.Abstractions;
 using FinalQ.Application.Common;
 using FinalQ.Application.Exams;
+using FinalQ.Application.Lectures;
 using FinalQ.Domain.Entities;
 using FinalQ.Domain.Enums;
 
 namespace FinalQ.Application.Generation;
 
-public class JobRunner(IUnitOfWork uow, IAiClient ai, IFileStorage storage, ISlideExtractor extractor,
+public class JobRunner(IUnitOfWork uow, IAiClient ai, IFileStorage storage, SlideReader reader,
     QuestionGenerator questions, UsageService usage)
 {
     private const int MaxSlides = 1000;
@@ -55,8 +56,7 @@ public class JobRunner(IUnitOfWork uow, IAiClient ai, IFileStorage storage, ISli
         lecture.Status = MaterialStatus.Processing;
         await uow.SaveChangesAsync(ct);
 
-        await using var file = storage.OpenRead(lecture.StorageKey);
-        var texts = await extractor.ExtractAsync(file, Path.GetExtension(lecture.FileName).ToLowerInvariant(), ct);
+        var texts = await reader.ReadAsync(lecture.StorageKey, ct);
         if (texts.Count is 0 or > MaxSlides) throw new InvalidDataException("Unsupported number of slides.");
 
         var limits = await usage.LimitsAsync(job.OwnerId, ct);

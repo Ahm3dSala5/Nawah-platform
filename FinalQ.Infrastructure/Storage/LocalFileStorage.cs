@@ -34,7 +34,8 @@ public class LocalFileStorage(IConfiguration config, IHostEnvironment env) : IFi
     public void Delete(string key)
     {
         File.Delete(PathOf(key));
-        File.Delete(PathOf(key + ".preview.pdf"));
+        foreach (var format in new[] { "pdf", "pptx", "txt" })
+            File.Delete(PathOf($"{key}.preview.{format}"));
     }
 
     private string PathOf(string key) => Path.Combine(_root, Path.GetFileName(key));

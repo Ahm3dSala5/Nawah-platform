@@ -235,15 +235,27 @@ views.studio = async root => {
     box.classList.toggle('hidden', view !== 'original');
     q('[data-slide]').classList.toggle('hidden', view === 'original');
     if (view !== 'original') return;
+    box.classList.toggle('all-pages', box.dataset.all === 'true');
     if (!box.firstChild) box.innerHTML = `<div class="slide-wait"><div class="ds-skeleton"></div><p class="${MUTED}">${L('Preparing the slide…', 'بنجهز الشريحة…')}</p></div>`;
     try {
-      const picture = await (await openOriginal(lecture)).page(number);
+      const source = await openOriginal(lecture);
+      // Documents uploaded before pages were slides have a different count, so all their pages are listed.
+      if (isTextDocument(lecture) && source.count !== slides.length) {
+        if (box.dataset.all === 'true') return;
+        const pages = [];
+        for (let n = 1; n <= Math.min(source.count, 60) && turn === drawing; n++) pages.push(await source.page(n));
+        if (turn !== drawing) return;
+        box.dataset.all = 'true';
+        box.classList.add('all-pages');
+        return box.replaceChildren(...pages);
+      }
+      const picture = await source.page(number);
       if (turn === drawing) box.replaceChildren(picture);
     } catch (e) {
       if (turn !== drawing) return;
       const missing = e.code === 'preview_unavailable';
       box.innerHTML = emptyState('alert', L('The original slide cannot be shown', 'مش قادرين نعرض الشريحة بشكلها الأصلي'),
-        missing ? L('This server cannot render presentations yet. The slide text is still available.', 'السيرفر ده لسه مش بيعرض ملفات العروض. نص الشريحة متاح.')
+        missing ? L('This server cannot render this file type yet. The slide text is still available.', 'السيرفر ده لسه مش بيعرض نوع الملف ده. نص الشريحة متاح.')
           : L('Check your connection and try again. The slide text is still available.', 'اتأكد من النت وحاول تاني. نص الشريحة متاح.'),
         `<div class="flex flex-wrap justify-center gap-2 mt-2"><button type="button" class="${BTN2}" data-view="text">${L('Show the text', 'اعرض النص')}</button>${missing ? '' : `<button type="button" class="${BTN}" data-view="original">${L('Try again', 'حاول تاني')}</button>`}</div>`);
     }

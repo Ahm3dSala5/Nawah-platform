@@ -1,5 +1,5 @@
 // Upload and library. Lectures are organised in folders; there are no courses.
-const UPLOAD_TYPES = ['pdf', 'pptx', 'docx', 'txt', 'png', 'jpg', 'jpeg'];
+const UPLOAD_TYPES = ['pdf', 'pptx', 'ppt', 'odp', 'docx', 'doc', 'odt', 'rtf', 'txt', 'png', 'jpg', 'jpeg'];
 const UPLOAD_LIMIT = 50 * 2 ** 20;
 const extension = name => name.split('.').pop().toLowerCase();
 const fileIcon = name => ['png', 'jpg', 'jpeg'].includes(extension(name)) ? 'image' : 'file';
@@ -36,7 +36,7 @@ views.upload = async root => {
     card(`<form class="space-y-4" novalidate>
       <ol class="stages" aria-label="${L('Upload steps', 'مراحل الرفع')}">${stages.map(s => `<li>${s}</li>`).join('')}</ol>
       <label class="dropzone">${ic('upload')}<b>${L('Drag a file here, or click to choose', 'اسحب الملف هنا، أو دوس علشان تختار')}</b>
-        <span class="${MUTED}">PDF · PPTX · DOCX · TXT · PNG · JPG — ${L('up to 50 MB', 'لحد 50 ميجا')}</span>
+        <span class="${MUTED}">PDF · PowerPoint · Word · ODT/ODP · RTF · TXT · PNG · JPG — ${L('up to 50 MB', 'لحد 50 ميجا')}</span>
         <span data-chosen class="ds-badge hidden" dir="auto"></span>
         <input type="file" name="file" class="sr-only" accept="${UPLOAD_TYPES.map(x => '.' + x).join(',')}"></label>
       <div class="grid sm:grid-cols-2 gap-3">

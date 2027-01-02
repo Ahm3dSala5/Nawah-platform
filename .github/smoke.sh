@@ -87,4 +87,27 @@ for _ in 1 2; do # converted on the first request, cached for the second
 done
 expect 401 GET "api/lectures/$deck/preview"
 expect 204 DELETE "api/lectures/$deck" "${auth[@]}"
+
+# A Word document becomes one slide per rendered page, with Arabic in reading order. The old .doc
+# format goes through the converter for its text as well.
+for name in notes.docx notes.doc; do
+  expect 200 POST api/lectures "${auth[@]}" -F "file=@$(dirname "$0")/fixtures/$name"
+  job=$(jq -r .jobId body.json)
+  document=$(jq -r .lecture.id body.json)
+  for _ in $(seq 60); do
+    expect 200 GET "api/jobs/$job" "${auth[@]}"
+    status=$(jq -r .status body.json)
+    [[ $status == Completed || $status == Failed ]] && break
+    sleep 2
+  done
+  [[ $status == Completed ]] || { echo "$name extraction $status"; cat body.json; exit 1; }
+  expect 200 GET "api/lectures/$document/slides" "${auth[@]}"
+  slides=$(jq length body.json)
+  [[ $slides == 2 ]] || { echo "$name: expected 2 pages, got $slides"; cat body.json; exit 1; }
+  jq -r '.[0].text' body.json | grep -q "شجرة البحث الثنائية" || { echo "$name: first page text"; cat body.json; exit 1; }
+  jq -r '.[1].text' body.json | grep -q "أكبر مفتاح في الجذر" || { echo "$name: second page text"; cat body.json; exit 1; }
+  expect 200 GET "api/lectures/$document/preview" "${auth[@]}"
+  [[ $(pdfinfo body.json | awk '/^Pages:/ {print $2}') == 2 ]] || { echo "$name: preview pages"; exit 1; }
+  expect 204 DELETE "api/lectures/$document" "${auth[@]}"
+done
 expect 204 DELETE api/me "${auth[@]}" "${json[@]}" -d '{"password":"Passw0rd!123"}'

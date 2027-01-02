@@ -1,8 +1,9 @@
-// The lecture as its author made it: PDF pages (presentations arrive as PDF) drawn with pdf.js, images as they are.
+// The lecture as its author made it: PDF pages (every other document arrives as PDF) drawn with pdf.js, images as they are.
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/';
 const originals = { id: null, source: null };
 
-const hasOriginal = lecture => /\.(pdf|pptx|png|jpe?g)$/i.test(lecture.fileName);
+const hasOriginal = lecture => /\.(pdf|pptx?|odp|docx?|odt|rtf|txt|png|jpe?g)$/i.test(lecture.fileName);
+const isTextDocument = lecture => /\.(docx?|odt|rtf|txt)$/i.test(lecture.fileName);
 
 // Keeps the last opened lecture, so coming back to the studio does not download it again.
 function openOriginal(lecture) {
@@ -19,6 +20,7 @@ async function loadOriginal(lecture) {
   if (blob.type.startsWith('image/')) {
     const url = URL.createObjectURL(blob);
     return {
+      count: 1,
       page: async () => Object.assign(new Image(), { src: url, alt: L('Lecture image', 'صورة المحاضرة') }),
       close: () => URL.revokeObjectURL(url)
     };
@@ -31,6 +33,7 @@ async function loadOriginal(lecture) {
   });
   const document_ = await task.promise;
   return {
+    count: document_.numPages,
     page: async number => {
       const page = await document_.getPage(Math.min(number, document_.numPages));
       // Wide enough to stay sharp on a large screen or when a phone is zoomed.
