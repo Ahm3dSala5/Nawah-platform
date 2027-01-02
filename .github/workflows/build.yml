@@ -19,6 +19,8 @@ jobs:
         with:
           dotnet-version: 9.0.x
       - run: dotnet build FinalQ.sln
+      - name: Tools for the slide preview
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-impress poppler-utils
       - name: Smoke test
         env:
           ASPNETCORE_ENVIRONMENT: Development

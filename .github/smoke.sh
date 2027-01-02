@@ -68,4 +68,23 @@ done
 expect 200 GET "api/lectures/$lecture/slides" "${auth[@]}"
 [[ $(jq length body.json) -ge 1 ]] || { echo "no slides"; exit 1; }
 expect 204 DELETE "api/lectures/$lecture" "${auth[@]}"
+
+# A presentation is shown as it was made: one PDF page per slide, the hidden one included.
+expect 200 POST api/lectures "${auth[@]}" -F "file=@$(dirname "$0")/fixtures/slides.pptx"
+job=$(jq -r .jobId body.json)
+deck=$(jq -r .lecture.id body.json)
+for _ in $(seq 30); do
+  expect 200 GET "api/jobs/$job" "${auth[@]}"
+  status=$(jq -r .status body.json)
+  [[ $status == Completed || $status == Failed ]] && break
+  sleep 2
+done
+expect 200 GET "api/lectures/$deck/slides" "${auth[@]}"
+[[ $(jq length body.json) == 3 ]] || { echo "expected 3 slides"; exit 1; }
+for _ in 1 2; do # converted on the first request, cached for the second
+  expect 200 GET "api/lectures/$deck/preview" "${auth[@]}"
+  [[ $(pdfinfo body.json | awk '/^Pages:/ {print $2}') == 3 ]] || { echo "preview pages do not match the slides"; exit 1; }
+done
+expect 401 GET "api/lectures/$deck/preview"
+expect 204 DELETE "api/lectures/$deck" "${auth[@]}"
 expect 204 DELETE api/me "${auth[@]}" "${json[@]}" -d '{"password":"Passw0rd!123"}'

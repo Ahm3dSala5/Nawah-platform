@@ -132,7 +132,9 @@ html .ds-tab[aria-selected="true"] { background: var(--card); color: var(--prima
 .studio-questions { grid-area: questions; min-width: 0; }
 .slide-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .6rem; border-bottom: 1px solid var(--border); }
 .slide-page { aspect-ratio: 4 / 3; overflow: auto; padding: 1.25rem; white-space: pre-wrap; line-height: 1.8; font-size: .93rem; }
-.slide-page img { max-width: 100%; margin-bottom: .75rem; border-radius: .75rem; }
+.slide-original { display: grid; place-items: center; min-height: 14rem; background: var(--tint); }
+.slide-original > :is(canvas, img) { display: block; max-width: 100%; max-height: 75vh; width: auto; height: auto; }
+.slide-wait { width: 100%; padding: 1.25rem; text-align: center; display: grid; gap: .75rem; }
 @media (max-width: 640px) { .slide-page { aspect-ratio: auto; min-height: 14rem; max-height: 60vh; } }
 .thumbs { display: flex; gap: .5rem; overflow-x: auto; padding: .6rem 0 .2rem; }
 html .thumb { flex: none; display: grid; place-items: center; width: 3.6rem; height: 2.75rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--card); font-size: .8rem; font-weight: 700; line-height: 1.1; }
@@ -198,7 +200,7 @@ html .flashcard.flipped { transform: rotateY(180deg); }
 .hl-student { background: rgba(56, 189, 248, .22); border-bottom-style: dashed; border-color: #0284C7; }
 
 /* Components that set their own display still honour the hidden class. */
-html :is([class*="ds-"], .studio, .stages, .dropzone).hidden { display: none; }
+html :is([class*="ds-"], .studio, .stages, .dropzone, .slide-original).hidden { display: none; }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes spin { to { transform: rotate(360deg); } }

@@ -7,7 +7,8 @@ using FinalQ.Domain.Enums;
 
 namespace FinalQ.Application.Lectures;
 
-public class LectureService(IUnitOfWork uow, IFileStorage storage, JobService jobs, UsageService usage)
+public class LectureService(IUnitOfWork uow, IFileStorage storage, JobService jobs, UsageService usage,
+    ISlidePreview preview)
 {
     public const long MaxFileBytes = 50 * 1024 * 1024;
 
@@ -140,6 +141,18 @@ public class LectureService(IUnitOfWork uow, IFileStorage storage, JobService jo
     {
         var l = await uow.GetOwnedAsync<Lecture>(userId, id, ct);
         return new LectureFile(storage.OpenRead(l.StorageKey), l.ContentType, l.FileName);
+    }
+
+    // The lecture as its author made it: PDFs and images as they are, presentations as a PDF of their slides.
+    public async Task<LectureFile> PreviewAsync(Guid userId, Guid id, CancellationToken ct)
+    {
+        var l = await uow.GetOwnedAsync<Lecture>(userId, id, ct);
+        var extension = Path.GetExtension(l.StorageKey).ToLowerInvariant();
+        if (extension is ".pdf" or ".png" or ".jpg" or ".jpeg")
+            return new LectureFile(storage.OpenRead(l.StorageKey), l.ContentType, l.FileName);
+        if (extension == ".pptx" && await preview.PdfAsync(l.StorageKey, ct) is { } pdf)
+            return new LectureFile(pdf, "application/pdf", l.Title + ".pdf");
+        throw new AppException(404, "preview_unavailable", "This file cannot be shown in its original form.");
     }
 
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken ct)

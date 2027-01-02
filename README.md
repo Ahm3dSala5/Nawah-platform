@@ -44,6 +44,15 @@ Open the address printed in the console. In Development the database is created 
 does not exist, and verification codes are written to the log while `Smtp:Host` is empty. With an
 existing database, apply changes with EF Core migrations.
 
+## Original slide view
+The lecture studio shows slides as their author made them. PDFs and images work out of the box. PowerPoint files are rendered on the server with [LibreOffice](https://www.libreoffice.org/download/), so install it on the machine that runs the API:
+
+- Windows: install with the default path, nothing else to configure.
+- Linux: `apt install libreoffice-impress`, plus the fonts your lecturers use.
+- Any other location: set `Preview:LibreOfficePath` to the `soffice` executable.
+
+Without it, presentations are shown as text. Rendered files are cached beside the upload and removed with it. Word and text files are always shown as text.
+
 ## Configuration
 
 | Key | Purpose |

@@ -126,8 +126,7 @@ views.studio = async root => {
       `<button type="button" class="${BTN2} mt-2" onclick="navigate('studio')">${L('Check again', 'اتأكد تاني')}</button>`);
     return;
   }
-  let index = Math.max(0, slides.findIndex(s => s.number === state.slideNumber)), tab = 'explain', image = null;
-  if (/\.(png|jpe?g)$/i.test(lecture.fileName)) image = URL.createObjectURL(await apiBlob(`lectures/${lecture.id}/file`));
+  let index = Math.max(0, slides.findIndex(s => s.number === state.slideNumber)), tab = 'explain', view = hasOriginal(lecture) ? 'original' : 'text';
   const language = state.profile.explanationLanguage || state.lang;
   const insightOf = slide => insights.get(`${slide.id}:${language}`);
 
@@ -139,6 +138,8 @@ views.studio = async root => {
           <div class="text-center"><div data-counter class="font-bold text-sm" aria-live="polite"></div><div data-status></div></div>
           <button type="button" class="${BTN2}" data-move="1"><span class="hidden sm:inline">${L('Next', 'التالية')}</span>${ic('next', 'flip')}</button></div>
         <div class="ds-bar !rounded-none !h-1"><i data-position></i></div>
+        ${hasOriginal(lecture) ? `<div class="ds-tabs m-2" role="tablist" aria-label="${L('Slide view', 'طريقة العرض')}">${[['original', L('Original slide', 'الشكل الأصلي')], ['text', L('Text', 'النص')]].map(([k, v]) => `<button type="button" role="tab" class="ds-tab" data-view="${k}">${v}</button>`).join('')}</div>` : ''}
+        <div data-original class="slide-original" aria-live="polite"></div>
         <div data-slide class="slide-page" dir="auto" tabindex="0"></div></div>
       <div data-thumbs class="thumbs"></div>
     </section>
@@ -223,7 +224,29 @@ views.studio = async root => {
     let html = esc(slide.text);
     const mine = esc(slide.studentHighlight?.trim());
     if (mine) html = html.includes(mine) ? html.replace(mine, () => `<span class="hl-student">${mine}</span>`) : html;
-    q('[data-slide]').innerHTML = (image ? `<img src="${image}" alt="${L('Lecture image', 'صورة المحاضرة')}">` : '') + (html || `<span class="${MUTED}">${L('This slide has no text.', 'الشريحة دي مفيهاش نص.')}</span>`);
+    q('[data-slide]').innerHTML = html || `<span class="${MUTED}">${L('This slide has no text.', 'الشريحة دي مفيهاش نص.')}</span>`;
+  };
+
+  // The newest request wins, so fast paging never shows a slide that was left behind.
+  let drawing = 0;
+  const renderOriginal = async () => {
+    const box = q('[data-original]'), number = slides[index].number, turn = ++drawing;
+    body.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+    box.classList.toggle('hidden', view !== 'original');
+    q('[data-slide]').classList.toggle('hidden', view === 'original');
+    if (view !== 'original') return;
+    if (!box.firstChild) box.innerHTML = `<div class="slide-wait"><div class="ds-skeleton"></div><p class="${MUTED}">${L('Preparing the slide…', 'بنجهز الشريحة…')}</p></div>`;
+    try {
+      const picture = await (await openOriginal(lecture)).page(number);
+      if (turn === drawing) box.replaceChildren(picture);
+    } catch (e) {
+      if (turn !== drawing) return;
+      const missing = e.code === 'preview_unavailable';
+      box.innerHTML = emptyState('alert', L('The original slide cannot be shown', 'مش قادرين نعرض الشريحة بشكلها الأصلي'),
+        missing ? L('This server cannot render presentations yet. The slide text is still available.', 'السيرفر ده لسه مش بيعرض ملفات العروض. نص الشريحة متاح.')
+          : L('Check your connection and try again. The slide text is still available.', 'اتأكد من النت وحاول تاني. نص الشريحة متاح.'),
+        `<div class="flex flex-wrap justify-center gap-2 mt-2"><button type="button" class="${BTN2}" data-view="text">${L('Show the text', 'اعرض النص')}</button>${missing ? '' : `<button type="button" class="${BTN}" data-view="original">${L('Try again', 'حاول تاني')}</button>`}</div>`);
+    }
   };
 
   const renderSlide = () => {
@@ -235,6 +258,7 @@ views.studio = async root => {
     q('[data-move="1"]').disabled = index === slides.length - 1;
     renderText();
     q('[data-slide]').scrollTop = 0;
+    renderOriginal();
     renderStatus();
     renderPanel();
     q('[data-questions-head]').innerHTML = heading(L(`Questions on slide ${slide.number}`, `أسئلة الشريحة ${slide.number}`));
@@ -249,9 +273,19 @@ views.studio = async root => {
     if (next !== index) { index = next; renderSlide(); }
   };
   body.addEventListener('click', e => {
-    const b = e.target.closest('[data-move],[data-go],[data-tab]');
+    const b = e.target.closest('[data-move],[data-go],[data-tab],[data-view]');
     if (!b) return;
-    if (b.dataset.tab) { tab = b.dataset.tab; return renderPanel(); }
+    if (b.dataset.view) {
+      view = b.dataset.view;
+      if (b.closest('[data-original]')) q('[data-original]').replaceChildren();
+      return renderOriginal();
+    }
+    if (b.dataset.tab) {
+      tab = b.dataset.tab;
+      // A highlight is marked on the text, so show it.
+      if (tab === 'mine' && view !== 'text') { view = 'text'; renderOriginal(); }
+      return renderPanel();
+    }
     move(b.dataset.go !== undefined ? Number(b.dataset.go) : index + Number(b.dataset.move));
   });
   document.onkeydown = e => {

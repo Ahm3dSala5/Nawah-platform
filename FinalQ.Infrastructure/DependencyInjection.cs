@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<ISlideExtractor, SlideExtractor>();
+        services.AddSingleton<ISlidePreview, LibreOfficeSlidePreview>();
         services.AddSingleton<IJobQueue, JobQueue>();
         services.AddHostedService<JobWorker>();
 
